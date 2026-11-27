@@ -39,10 +39,14 @@ FROM node:22-alpine AS runner
 WORKDIR /app
 ENV NODE_ENV=production
 
-COPY --from=builder /workspace/apps/api/build .
-COPY --from=builder /workspace/apps/api/resources ./resources
+# Least often changed first: deploy.sh pulls this image on every deploy, and a
+# host only downloads the layers after the first one that differs. Code first
+# meant a new 127 MB of geodata and every node_module for a one-line fix.
 COPY --from=geoip /geoip ./resources/geoip
+COPY --from=builder /workspace/apps/api/build/package.json ./package.json
 RUN npm install --omit=dev --ignore-scripts
+COPY --from=builder /workspace/apps/api/resources ./resources
+COPY --from=builder /workspace/apps/api/build .
 
 EXPOSE 3333
 CMD ["node", "bin/server.js"]
