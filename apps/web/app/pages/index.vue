@@ -16,55 +16,13 @@ const today = computed(() =>
   })
 )
 
-// ── Map coordinate system ──────────────────────────────────────────────────────
-// mapUtils.js uses Web Mercator (Google projection via proj4) with these bounds:
-const LAT_MIN = -56, LAT_MAX = 71
-const LNG_MIN = -179, LNG_MAX = 179
-
-function mercY(lat: number) {
-  // Web Mercator Y (same formula as proj4 GOOGLE)
-  return Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360))
-}
-const M_Y_MAX   = mercY(LAT_MAX)
-const M_Y_RANGE = M_Y_MAX - mercY(LAT_MIN)
-
-// ── SVG viewBox detection ──────────────────────────────────────────────────────
-// The DottedMap SVG uses preserveAspectRatio="xMidYMid meet", so it centers
-// inside its container with blank margins. We read the actual viewBox to
-// compute the correct scaling/offset for our overlay.
+// ── Map ────────────────────────────────────────────────────────────────────────
+// Markers are an overlay on <WorldDots>, placed with its projection (useWorldMap).
 const mapBodyRef = ref<HTMLElement>()
-const svgViewBox = ref<{ w: number; h: number } | null>(null)
 const { width: bodyW, height: bodyH } = useElementSize(mapBodyRef)
 
-function initSvgViewBox() {
-  const svg = mapBodyRef.value?.querySelector('svg')
-  if (!svg) { setTimeout(initSvgViewBox, 200); return }
-  const vb = svg.viewBox.baseVal
-  if (vb.width && vb.height) svgViewBox.value = { w: vb.width, h: vb.height }
-}
-onMounted(() => nextTick(initSvgViewBox))
-
-// Convert lat/lng → pixel position inside map-body
 function pixelPos(lat: number, lng: number): { x: number; y: number } {
-  const vb = svgViewBox.value
-  const bw = bodyW.value || 800
-  const bh = bodyH.value || 270
-  if (!vb) {
-    return { x: bw * (lng + 180) / 360, y: bh * (90 - lat) / 180 }
-  }
-  // preserveAspectRatio="xMidYMid meet" → centered with scale = min ratio
-  const scale   = Math.min(bw / vb.w, bh / vb.h)
-  const renderW = vb.w * scale
-  const renderH = vb.h * scale
-  const xOff    = (bw - renderW) / 2
-  const yOff    = (bh - renderH) / 2
-  // SVG coordinate in viewBox space
-  const svgX = (lng - LNG_MIN) / (LNG_MAX - LNG_MIN) * vb.w
-  const svgY = (M_Y_MAX - mercY(lat)) / M_Y_RANGE * vb.h
-  return {
-    x: xOff + (svgX / vb.w) * renderW,
-    y: yOff + (svgY / vb.h) * renderH,
-  }
+  return mapProject(lat, lng, bodyW.value || 800, bodyH.value || 270)
 }
 
 // ── Clustering ─────────────────────────────────────────────────────────────────
@@ -247,11 +205,8 @@ function onCut()               { store.disconnect() }
         <span class="map-hint">{{ t('dash_map_hint') }}</span>
       </div>
       <div ref="mapBodyRef" class="map-body">
-        <!-- DottedMap: pointer-events disabled → prevents pan/zoom conflict with overlay -->
         <div class="map-bg-layer">
-          <ClientOnly>
-            <DottedMap :points="[]" :dot-size="0.3" class="w-full h-full" />
-          </ClientOnly>
+          <WorldDots />
         </div>
 
         <!-- Marker overlay — uses pixel positions to match SVG projection -->

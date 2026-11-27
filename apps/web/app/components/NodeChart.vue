@@ -1,4 +1,9 @@
 <script setup lang="ts">
+// From their own files, not vue-chrts' entry: see #vue-chrts/* in nuxt.config.ts.
+import AreaChart from '#vue-chrts/AreaChart'
+import LineChart from '#vue-chrts/LineChart'
+import type { CurveType } from 'vue-chrts'
+
 interface SeriesConfig {
   name:  string
   color?: string
@@ -13,7 +18,7 @@ const props = withDefaults(defineProps<{
   chartType?: 'area' | 'line'
   valColor?:  string  // override color for all values; default = series color
   xFmt?:      (ts: number) => string  // x-axis + tooltip title formatter
-  curveType?: string  // e.g. 'step', 'monotoneX', 'basis', 'linear'...
+  curveType?: `${CurveType}`  // e.g. 'step', 'monotoneX', 'basis', 'linear'...
 }>(), {
   chartType: 'area',
 })
@@ -83,7 +88,7 @@ const chartCategories = computed(() =>
       :x-num-ticks="5"
       :hide-legend="true"
       :hide-y-axis="true"
-      :curve-type="curveType"
+      :curve-type="curveType as CurveType | undefined"
     />
     <LineChart
       v-else
@@ -95,7 +100,7 @@ const chartCategories = computed(() =>
       :x-num-ticks="5"
       :hide-legend="true"
       :hide-y-axis="true"
-      :curve-type="curveType"
+      :curve-type="curveType as CurveType | undefined"
     />
   </div>
 </template>

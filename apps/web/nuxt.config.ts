@@ -1,3 +1,6 @@
+import { createRequire } from 'node:module'
+import { dirname } from 'node:path'
+
 /*
 | UMBRA_APP=1 builds the same application for the Tauri shells — desktop,
 | tablet and phone — instead of for a server.
@@ -12,6 +15,11 @@
 | product; the shell only decides where it runs.
 */
 const isApp = process.env.UMBRA_APP === '1'
+
+// vue-chrts' entry re-exports every chart and map, so importing a chart from it
+// drags in elkjs, the world's country shapes, proj4 and turf: ~700 Ko gzip. NodeChart
+// imports its two charts from their own files through the #vue-chrts/* aliases.
+const vueChrtsDist = dirname(createRequire(import.meta.url).resolve('vue-chrts'))
 
 export default defineNuxtConfig({
   compatibilityDate: '2026-02-27',
@@ -42,6 +50,22 @@ export default defineNuxtConfig({
     '@vueuse/nuxt',
   ],
   css: ['~/assets/css/main.css'],
+  // nuxt-charts stays for its unovis aliases and transpile setup, but registers
+  // no component: each one resolves to the vue-chrts entry (see #vue-chrts/*).
+  // The map's land dots are a static SVG (WorldDots.vue).
+  nuxtCharts: {
+    include: ['none'],
+  },
+  // A Vite alias rather than a Nuxt one, so it stays out of tsconfig paths and the
+  // types come from app/types/vue-chrts.d.ts (the files only ship prop types).
+  vite: {
+    resolve: {
+      alias: {
+        '#vue-chrts/AreaChart': `${vueChrtsDist}/components/AreaChart/AreaChart.js`,
+        '#vue-chrts/LineChart': `${vueChrtsDist}/components/LineChart/LineChart.js`,
+      },
+    },
+  },
   // JetBrains Mono and Syne are downloaded at build time by @nuxt/fonts (via
   // @nuxt/ui) and served from /_fonts. There used to be a Google Fonts <link>
   // as well: every visitor of a self-hosted VPN dashboard fetched the fonts a

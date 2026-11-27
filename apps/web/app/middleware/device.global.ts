@@ -4,7 +4,7 @@ export default defineNuxtRouteMiddleware((to) => {
   if (!import.meta.client) return
 
   // /server is the packaged apps' first screen and is already responsive.
-  const authRoutes = ['/login', '/register', '/onboarding', '/landing', '/server']
+  const authRoutes = ['/login', '/register', '/onboarding', '/server']
   if (authRoutes.includes(to.path)) return
 
   const isMobile = window.innerWidth <= 768
