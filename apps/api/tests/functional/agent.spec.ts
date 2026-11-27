@@ -1,4 +1,5 @@
 import { test } from '@japa/runner'
+import db from '@adonisjs/lucid/services/db'
 
 async function setup(client: any) {
   const reg = await client.post('/api/v1/auth/register').json({
@@ -110,5 +111,31 @@ test.group('Agent', () => {
       .header('Authorization', 'Bearer umbra_agent_not_a_real_token')
       .json({})
     res.assertStatus(401)
+  })
+
+  test('a sample dated by a clock that has not synced yet is dated by the server', async ({ client, assert }) => {
+    const { enrollToken, nodeId } = await setup(client)
+    const registered = await client
+      .post('/api/v1/agent/register')
+      .json({ token: enrollToken, hostname: 'raspi-test' })
+    const agentToken = registered.body().auth_token
+    const beat = (timestamp: string) =>
+      client
+        .post('/api/v1/agent/heartbeat')
+        .header('Authorization', `Bearer ${agentToken}`)
+        .json({ timestamp, metrics: { cpu_percent: 10 } })
+
+    // A Pi just after boot, before NTP: no RTC, so the epoch.
+    ;(await beat('1970-01-01T00:00:42.000Z')).assertStatus(200)
+    // A normal agent, a few seconds behind: its own time is kept.
+    const slightlyLate = new Date(Date.now() - 5_000)
+    ;(await beat(slightlyLate.toISOString())).assertStatus(200)
+
+    const rows = await db.from('node_metrics').where('node_id', nodeId).orderBy('recorded_at', 'asc')
+    assert.lengthOf(rows, 2)
+    for (const row of rows) {
+      assert.isBelow(Math.abs(new Date(row.recorded_at).getTime() - Date.now()), 60_000)
+    }
+    assert.isTrue(rows.some((r) => new Date(r.recorded_at).getTime() === slightlyLate.getTime()))
   })
 })

@@ -99,9 +99,14 @@ export const useAuthStore = defineStore('auth', () => {
       user.value = res.user
       mustChangePassword.value = res.mustChangePassword ?? false
       mailEnabled.value = res.mailEnabled ?? false
-    } catch {
-      token.value = null
-      user.value = null
+    } catch (e: any) {
+      // Only the server saying the token is no good ends the session. An
+      // unreachable server (Pi rebooting, tunnel down, app opened offline)
+      // says nothing about the token, and used to sign people out.
+      if (e?.response?.status === 401) {
+        token.value = null
+        user.value = null
+      }
     }
   }
 

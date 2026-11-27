@@ -22,6 +22,9 @@ export function useApi() {
       if (response.status === 401) {
         auth.token = null
         auth.user = null
+        // Otherwise the page stays up, failing every poll until the next
+        // navigation happens to pass through the auth middleware.
+        if (import.meta.client) navigateTo('/login')
       }
     },
   })

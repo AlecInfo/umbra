@@ -10,6 +10,11 @@ const { t } = useT()
 
 const showConnectModal = computed(() => store.connectCommands !== null)
 
+// The figures on screen stay as last fetched; say since when.
+const unreachableAt = computed(() => store.unreachableSince === null
+  ? null
+  : new Date(store.unreachableSince).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }))
+
 const displayName = computed(() => auth.user?.name?.trim() || auth.user?.email?.split('@')[0] || t('side_account_label'))
 const avatarInitial = computed(() => displayName.value.charAt(0).toUpperCase())
 
@@ -143,6 +148,10 @@ async function logout() {
 
       <!-- Content -->
       <main class="app-content">
+        <div v-if="unreachableAt" class="offline-banner" role="status">
+          <UIcon name="i-lucide-cloud-off" style="width:13px;height:13px" />
+          {{ t('offline_banner', { time: unreachableAt }) }}
+        </div>
         <slot />
       </main>
 

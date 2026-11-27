@@ -111,6 +111,9 @@ export const useNodesStore = defineStore('nodes', () => {
   const nodes = ref<Node[]>([])
   const loading = ref(false)
   const error = ref<string | null>(null)
+  // When the server stopped answering (no response, or the tunnel's 502/530),
+  // so the dashboard can say its numbers are as of then. Null while it answers.
+  const unreachableSince = ref<number | null>(null)
   const savedStatus = ref<Record<string, NodeStatus>>({})
 
   /*
@@ -150,6 +153,7 @@ export const useNodesStore = defineStore('nodes', () => {
       const api = useApi()
       const res = await api<{ data: ApiNode[] }>('/nodes', { query: { perPage: 100 } })
       nodes.value = applySession(res.data.map(mapApiNode))
+      unreachableSince.value = null
 
       // Compute upload/download rate for the connected node
       const cid = connectedId.value
@@ -175,6 +179,10 @@ export const useNodesStore = defineStore('nodes', () => {
       // Keep what was last known: a failed poll is a network hiccup, not
       // proof that the account has no nodes.
       error.value = e?.data?.message || 'Impossible de charger les noeuds.'
+      const status: number | undefined = e?.response?.status
+      if ((status === undefined || status >= 500) && unreachableSince.value === null) {
+        unreachableSince.value = Date.now()
+      }
     } finally {
       loading.value = false
     }
@@ -363,6 +371,7 @@ export const useNodesStore = defineStore('nodes', () => {
     nodes.value = []
     loading.value = false
     error.value = null
+    unreachableSince.value = null
     savedStatus.value = {}
     prevBytes.value = {}
     uploadSpeed.value = '0 B/s'
@@ -373,5 +382,5 @@ export const useNodesStore = defineStore('nodes', () => {
     lastUsedId.value = null
   }
 
-  return { reset, nodes, loading, error, fetchNodes, fetchSession, session, setConnected, disconnect, deleteNode, startPolling, stopPolling, connectedNode, pendingNode, pendingId, onlineCount, warningCount, alertCount, avgLatency, lastUsedId, connectedAt, savedStatus, connectedId, connecting, uploadSpeed, downloadSpeed, connectCommands }
+  return { reset, nodes, loading, error, unreachableSince, fetchNodes, fetchSession, session, setConnected, disconnect, deleteNode, startPolling, stopPolling, connectedNode, pendingNode, pendingId, onlineCount, warningCount, alertCount, avgLatency, lastUsedId, connectedAt, savedStatus, connectedId, connecting, uploadSpeed, downloadSpeed, connectCommands }
 })

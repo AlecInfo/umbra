@@ -15,6 +15,7 @@ import { recordNodeEvent } from '#services/node_events'
 import { markExitRoutesVerified } from '#services/exit_routes'
 import { publicAddress } from '#services/public_address'
 import { ensureDefaultRules, evaluateMetricAlerts } from '#services/alerts'
+import { measuredAt } from '#services/measured_at'
 
 // Next allowed attempt (epoch ms) of the per-node exit-route self-heal.
 // In-memory on purpose: resets on API restart, and the operation is idempotent.
@@ -188,7 +189,7 @@ export default class AgentController {
       const m = payload.metrics
       await db.table('node_metrics').insert({
         node_id: node.id,
-        recorded_at: payload.timestamp ? new Date(payload.timestamp) : new Date(),
+        recorded_at: measuredAt(payload.timestamp),
         bytes_sent: m.bytes_sent ?? null,
         bytes_received: m.bytes_received ?? null,
         latency_ms: m.latency_ms ?? null,
