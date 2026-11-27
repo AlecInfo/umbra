@@ -103,12 +103,8 @@ jobs:
 
   # ── Publishing ──────────────────────────────────────────────────────────────
   # Images are pushed for main only, and only once the code has been typechecked
-  # and tested. Nothing pulls them automatically yet: deployment is still
-  # ./deploy.sh on the target host (see DEPLOYMENT.md).
-  # ── Publishing ──────────────────────────────────────────────────────────────
-  # Images are pushed for main only, and only once the code has been typechecked
-  # and tested. Nothing pulls them automatically: deployment is ./deploy.sh on
-  # the target host (see DEPLOYMENT.md).
+  # and tested, tagged latest and with the commit SHA. ./deploy.sh on the target
+  # host pulls the SHA tag of the commit it has checked out (see DEPLOYMENT.md).
   #
   # Built for amd64 and arm64 so the server can live on whatever machine the
   # user already owns — a Raspberry Pi is the archetypal self-hosting box, and

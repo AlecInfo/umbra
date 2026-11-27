@@ -88,6 +88,14 @@ live on whatever machine you already own — a Raspberry Pi 4/5, a mini PC, a VP
 Every base image the stack depends on (TimescaleDB, Headscale, node, caddy)
 publishes both architectures.
 
+`deploy.sh` does not build them: it pulls the API and web images CI published
+for the commit you have checked out (tagged with its SHA), which takes seconds
+instead of several minutes on a Pi. It builds them on the host instead when there
+is no such image — CI still running or failed, a fork without CI — when files
+under `apps/`, `packages/` or `agent/` have local changes, or when you ask for it
+with `UMBRA_BUILD=1 ./deploy.sh`. `UMBRA_IMAGE_REPO` points it at another
+registry (default `ghcr.io/alecinfo`).
+
 Budget roughly 2 GB of RAM for the whole stack. On a Pi, put the database on the
 SD card only if you enjoy replacing SD cards; an external SSD is worth it.
 
@@ -183,6 +191,8 @@ strands every deployed agent.
 | Variable | Purpose |
 |---|---|
 | `HEADSCALE_TLS_HOSTNAME` | Enables topology 1. Must match `HEADSCALE_EXTERNAL_URL`. |
+| `UMBRA_BUILD` | `1` builds the API and web images on the host instead of pulling them. |
+| `UMBRA_IMAGE_REPO` | Registry the images are pulled from. Default `ghcr.io/alecinfo`. |
 | `HEADSCALE_EXTERNAL_URL` | The URL agents join the mesh at. Baked into every install command. |
 | `HEADSCALE_API_KEY` | Generated with `headscale apikeys create`. The API needs it for users, pre-auth keys, routes and policy. |
 | `API_PUBLIC_URL` | The URL nodes call back on. If it says `localhost`, every generated install command is broken. |

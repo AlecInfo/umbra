@@ -183,9 +183,51 @@ if [ "${DERP_RUN_LOCAL:-0}" = "1" ]; then
   PROFILES+=(--profile derp)
 fi
 
-# Refreshes the API's GeoIP file once a month (see apps/api/Dockerfile).
-export GEOIP_MONTH="${GEOIP_MONTH:-$(date +%Y-%m)}"
-docker compose "${COMPOSE_FILES[@]}" "${PROFILES[@]}" up -d --build
+# ── Images ───────────────────────────────────────────────────────────────────
+# CI publishes api and web for every commit on main, tagged with its SHA.
+# Pulling that image takes seconds; building it here takes minutes on a Pi, and
+# the published API image is also the only one carrying signed agent binaries
+# unless ./agent/build-releases.sh was run on this host.
+#
+# Built here instead when the code differs from any commit (local edits), when
+# CI has not published this commit (still running, failed, or a fork with no
+# CI), or when UMBRA_BUILD=1.
+UP_ARGS=(up -d)
+SHA="$(git rev-parse HEAD 2>/dev/null || true)"
+BUILD_REASON=""
+if [ "${UMBRA_BUILD:-0}" = "1" ]; then
+  BUILD_REASON="UMBRA_BUILD=1"
+elif [ -z "$SHA" ]; then
+  BUILD_REASON="not a git checkout"
+elif [ -n "$(git status --porcelain -- apps packages agent pnpm-lock.yaml)" ]; then
+  BUILD_REASON="local changes under apps/, packages/ or agent/"
+else
+  export UMBRA_IMAGE_TAG="$SHA"
+  echo "Pulling the images CI published for ${SHA:0:7}…"
+  if ! docker compose "${COMPOSE_FILES[@]}" "${PROFILES[@]}" pull api web; then
+    BUILD_REASON="no published image for ${SHA:0:7} (CI still running or failed?)"
+  fi
+fi
+
+if [ -n "$BUILD_REASON" ]; then
+  echo "Building the images on this host: $BUILD_REASON. This takes a few minutes."
+  echo "  (If CI is still running, Ctrl-C and run ./deploy.sh again once it is done.)"
+  export UMBRA_IMAGE_TAG="local"
+  # Refreshes the API's GeoIP file once a month (see apps/api/Dockerfile).
+  export GEOIP_MONTH="${GEOIP_MONTH:-$(date +%Y-%m)}"
+  UP_ARGS+=(--build)
+fi
+
+docker compose "${COMPOSE_FILES[@]}" "${PROFILES[@]}" "${UP_ARGS[@]}"
+
+# Every deploy pulls two new tags; on a Pi's SD card the old ones add up fast.
+# Whatever is not the tag just deployed goes, along with the images compose
+# named umbra-api and umbra-web before they had a registry name.
+OLD_IMAGES="$(docker images --format '{{.Repository}}:{{.Tag}}' \
+  | grep -E '(^|/)umbra-(api|web):' | grep -v ":${UMBRA_IMAGE_TAG}\$" || true)"
+if [ -n "$OLD_IMAGES" ]; then
+  docker rmi $OLD_IMAGES >/dev/null 2>&1 || true
+fi
 
 # The Caddyfile is a bind mount, so editing it changes nothing on its own:
 # compose sees no difference in the service definition and leaves the container
