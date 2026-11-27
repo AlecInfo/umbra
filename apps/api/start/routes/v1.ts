@@ -12,6 +12,7 @@ const ConnectController     = () => import('#controllers/connect_controller')
 const OrgsController        = () => import('#controllers/organizations_controller')
 const NodeMembersController = () => import('#controllers/node_members_controller')
 const AdminController       = () => import('#controllers/admin_controller')
+const PlacesController      = () => import('#controllers/places_controller')
 
 router
   .group(() => {
@@ -49,6 +50,8 @@ router
         router.get('/nodes/:id/activity', [NodesController, 'activity'])
         router.post('/nodes/:id/enroll-token', [NodesController, 'enrollToken'])
         router.post('/nodes/:id/transfer', [NodesController, 'transfer'])
+        router.get('/places', [PlacesController, 'search'])
+        router.get('/places/nearest', [PlacesController, 'nearest'])
         router.get('/nodes/:id/members', [NodeMembersController, 'index'])
         router.post('/nodes/:id/members', [NodeMembersController, 'store'])
         router.patch('/nodes/:id/members/:memberId', [NodeMembersController, 'update'])

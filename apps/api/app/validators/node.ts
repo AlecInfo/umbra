@@ -29,6 +29,8 @@ export const updateNodeValidator = vine.compile(
     city: vine.string().trim().maxLength(100).nullable().optional(),
     latitude: vine.number().range([-90, 90]).nullable().optional(),
     longitude: vine.number().range([-180, 180]).nullable().optional(),
+    // Hands the location back to the GeoIP lookup after it was set by hand.
+    autoLocation: vine.literal(true).optional(),
     hardwareModel: vine.string().trim().maxLength(100).nullable().optional(),
     osVersion: vine.string().trim().maxLength(100).nullable().optional(),
     // Agent settings, applied by the agent at its next heartbeat.

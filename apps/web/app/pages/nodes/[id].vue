@@ -139,6 +139,7 @@ const node = computed(() => {
     country:       a?.countryCode  ?? s?.country  ?? '—',
     lat:           a?.latitude     ?? s?.lat ?? 0,
     lng:           a?.longitude    ?? s?.lng ?? 0,
+    locationSource: (a?.locationSource ?? null) as 'geoip' | 'manual' | null,
     latency:       m?.latencyMs            ?? null,
     cpu:           m?.cpuPercent           ?? null,
     cpuCores:      m?.cpuCores             ?? null,
@@ -784,6 +785,120 @@ const canAdmin   = computed(() => can('admin'))
 // A target is either an org, a person, or back to me — encoded as a single
 // select value so the picker stays one control.
 interface TransferTarget { value: string; name: string }
+// ── Location ─────────────────────────────────────────────
+// The API places a node from its public address ('geoip') until someone sets
+// the location here ('manual'); "detect automatically" hands it back.
+const showLocation   = ref(false)
+const savingLocation = ref(false)
+const locForm = reactive({ city: '', countryCode: '', lat: null as number | null, lng: null as number | null })
+const locMapRef = ref<HTMLElement>()
+const { width: locMapW, height: locMapH } = useElementSize(locMapRef)
+
+// v-model.number leaves '' in a cleared field.
+const finite = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : null)
+const locPin = computed(() => {
+  const lat = finite(locForm.lat), lng = finite(locForm.lng)
+  if (lat === null || lng === null || !locMapW.value) return null
+  return mapProject(lat, lng, locMapW.value, locMapH.value)
+})
+const locValid = computed(() => {
+  const lat = finite(locForm.lat), lng = finite(locForm.lng)
+  return lat !== null && lng !== null && Math.abs(lat) <= 90 && Math.abs(lng) <= 180
+    && (!locForm.countryCode.trim() || /^[A-Za-z]{2}$/.test(locForm.countryCode.trim()))
+})
+const locationTip = computed(() => t(
+  node.value?.locationSource === 'geoip' ? 'nd_loc_tip_geoip'
+    : node.value?.locationSource === 'manual' ? 'nd_loc_tip_manual'
+      : 'nd_loc_tip_none'
+))
+
+function openLocation() {
+  citySuggestions.value = []
+  const a = apiNode.value
+  locForm.city        = a?.city ?? ''
+  locForm.countryCode = a?.countryCode ?? ''
+  locForm.lat         = a?.latitude ?? null
+  locForm.lng         = a?.longitude ?? null
+  showLocation.value  = true
+}
+
+// Name and position stay together: choosing a town moves the pin, and a click
+// on the map names the town it lands on. Both are looked up on the API's own
+// copy of GeoNames, never sent elsewhere.
+interface PlaceHit { name: string; countryCode: string; region: string | null; latitude: number; longitude: number }
+const round4 = (v: number) => Math.round(v * 1e4) / 1e4
+const citySuggestions = ref<PlaceHit[]>([])
+const cityActive      = ref(-1)
+
+function choosePlace(p: PlaceHit) {
+  locForm.city        = p.name
+  locForm.countryCode = p.countryCode
+  locForm.lat         = round4(p.latitude)
+  locForm.lng         = round4(p.longitude)
+  citySuggestions.value = []
+  cityActive.value      = -1
+}
+
+const searchCities = useDebounceFn(async (q: string) => {
+  if (q.trim().length < 2) { citySuggestions.value = []; return }
+  try {
+    const res = await useApi()<{ data: PlaceHit[] }>('/places', { query: { q } })
+    // An answer to an older query, typed over since, is dropped.
+    if (q !== locForm.city) return
+    citySuggestions.value = res.data
+    cityActive.value      = -1
+  } catch { citySuggestions.value = [] }
+}, 200)
+
+function onCityKeydown(e: KeyboardEvent) {
+  const n = citySuggestions.value.length
+  if (!n) return
+  if (e.key === 'ArrowDown') { e.preventDefault(); cityActive.value = (cityActive.value + 1) % n }
+  else if (e.key === 'ArrowUp') { e.preventDefault(); cityActive.value = (cityActive.value - 1 + n) % n }
+  else if (e.key === 'Enter' && cityActive.value >= 0) { e.preventDefault(); choosePlace(citySuggestions.value[cityActive.value]!) }
+  else if (e.key === 'Escape') { e.stopPropagation(); citySuggestions.value = [] }
+}
+
+let pickSeq = 0
+async function pickOnMap(e: MouseEvent) {
+  const box = (e.currentTarget as HTMLElement).getBoundingClientRect()
+  const { lat, lng } = mapUnproject(e.clientX - box.left, e.clientY - box.top, box.width, box.height)
+  locForm.lat = round4(lat)
+  locForm.lng = round4(lng)
+  citySuggestions.value = []
+  const seq = ++pickSeq
+  try {
+    const res = await useApi()<{ place: PlaceHit | null }>('/places/nearest', { query: { lat, lng } })
+    if (seq !== pickSeq) return
+    // Out at sea: the pin stays where it was put, with no town to name.
+    if (res.place) choosePlace(res.place)
+    else { locForm.city = ''; locForm.countryCode = '' }
+  } catch { /* the pin stays, unnamed */ }
+}
+
+async function saveLocation(body: Record<string, unknown>) {
+  if (!node.value || savingLocation.value) return
+  savingLocation.value = true
+  try {
+    await useApi()(`/nodes/${node.value.id}`, { method: 'PATCH', body })
+    showLocation.value = false
+    // The store backs the dashboard map and the nodes table.
+    await Promise.all([fetchNode(), store.fetchNodes()])
+    notify({ title: t('notif_location_saved'), type: 'success' })
+  } catch (e: any) {
+    notify({ title: t('notif_save_failed'), description: e?.data?.message, type: 'error' })
+  } finally {
+    savingLocation.value = false
+  }
+}
+const saveManualLocation = () => saveLocation({
+  city:        locForm.city.trim() || null,
+  countryCode: locForm.countryCode.trim().toUpperCase() || null,
+  latitude:    finite(locForm.lat),
+  longitude:   finite(locForm.lng),
+})
+const detectLocation = () => saveLocation({ autoLocation: true })
+
 const showTransfer   = ref(false)
 const transferring   = ref(false)
 const transferTarget = ref<string>('self')
@@ -1087,7 +1202,17 @@ async function doTransfer() {
             <div class="info-row"><span class="info-lbl">{{ t('nd_info_arch') }}<InfoTip :text="t('nd_info_arch_tip')" /></span><span class="info-val">{{ node.arch ?? t('common_dash') }}</span></div>
             <div class="info-row"><span class="info-lbl">{{ t('nd_machine_os') }}<InfoTip :text="t('nd_info_os_tip')" /></span><span class="info-val">{{ node.osVersion ?? t('common_dash') }}</span></div>
             <div class="info-row"><span class="info-lbl">{{ t('nd_info_pubip') }}<InfoTip :text="t('nd_info_pubip_tip')" /></span><span class="info-val">{{ node.ipAddress ?? t('common_dash') }}<span v-if="node.ipAddress" class="badge-blue">{{ node.ipAddress.includes(':') ? 'IPv6' : 'IPv4' }}</span></span></div>
-            <div class="info-row"><span class="info-lbl">{{ t('nd_info_loc') }}<InfoTip :text="t('nd_info_loc_tip')" /></span><span class="info-val">{{ node.location }}</span></div>
+            <div class="info-row">
+              <span class="info-lbl">{{ t('nd_info_loc') }}<InfoTip :text="locationTip" /></span>
+              <span class="info-val loc-val">
+                {{ node.location }}
+                <!-- CC BY 4.0: DB-IP is credited wherever its data is shown in full. -->
+                <a v-if="node.locationSource === 'geoip'" class="loc-credit" href="https://db-ip.com" target="_blank" rel="noopener">DB-IP</a>
+                <button v-if="canManage" class="icon-btn" :aria-label="t('nd_loc_edit')" :title="t('nd_loc_edit')" @click="openLocation">
+                  <UIcon name="i-lucide-pencil" style="width:11px;height:11px" />
+                </button>
+              </span>
+            </div>
           </div>
         </div>
 
@@ -1380,6 +1505,79 @@ async function doTransfer() {
 
   <div v-else-if="store.loading" class="state-msg">{{ t('nd_state_loading') }}</div>
   <div v-else class="state-msg">{{ t('nd_state_not_found') }}</div>
+  <!-- Location -->
+  <div v-if="showLocation" class="modal-overlay" @click.self="showLocation = false">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <div class="modal-title">{{ t('nd_info_loc') }}</div>
+          <div class="modal-sub">{{ t('nd_loc_sub') }}</div>
+        </div>
+        <button class="close-btn" @click="showLocation = false"><UIcon name="i-lucide-x" style="width:12px;height:12px" /></button>
+      </div>
+      <div class="modal-body">
+        <div ref="locMapRef" class="loc-map" @click="pickOnMap">
+          <WorldDots />
+          <span v-if="locPin" class="loc-pin" :style="{ left: `${locPin.x}px`, top: `${locPin.y}px` }" />
+        </div>
+        <div class="cfg-grid">
+          <div class="form-group loc-city">
+            <label class="form-label" for="loc-city">{{ t('nd_loc_city') }}</label>
+            <input
+              id="loc-city"
+              v-model="locForm.city"
+              class="form-input"
+              maxlength="100"
+              autocomplete="off"
+              role="combobox"
+              aria-autocomplete="list"
+              aria-controls="loc-city-list"
+              :aria-expanded="citySuggestions.length > 0"
+              :aria-activedescendant="cityActive >= 0 ? `loc-city-opt-${cityActive}` : undefined"
+              @input="searchCities(locForm.city)"
+              @keydown="onCityKeydown"
+              @blur="citySuggestions = []"
+            >
+            <ul v-show="citySuggestions.length" id="loc-city-list" class="loc-suggest" role="listbox" :aria-label="t('nd_loc_city')">
+              <!-- mousedown, not click: the input keeps focus and does not blur the list away first -->
+              <li
+                v-for="(p, i) in citySuggestions"
+                :id="`loc-city-opt-${i}`"
+                :key="`${p.name}-${p.latitude}-${p.longitude}`"
+                role="option"
+                :aria-selected="i === cityActive"
+                class="loc-suggest-opt"
+                :class="{ active: i === cityActive }"
+                @mousedown.prevent="choosePlace(p)"
+              >
+                <span>{{ p.name }}</span>
+                <span class="loc-suggest-meta">{{ [p.region, p.countryCode].filter(Boolean).join(', ') }}</span>
+              </li>
+            </ul>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="loc-country">{{ t('nd_loc_country') }}</label>
+            <input id="loc-country" v-model="locForm.countryCode" class="form-input" maxlength="2" autocomplete="off" style="text-transform:uppercase">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="loc-lat">{{ t('nd_loc_lat') }}</label>
+            <input id="loc-lat" v-model.number="locForm.lat" class="form-input" type="number" step="0.0001" min="-90" max="90">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="loc-lng">{{ t('nd_loc_lng') }}</label>
+            <input id="loc-lng" v-model.number="locForm.lng" class="form-input" type="number" step="0.0001" min="-180" max="180">
+          </div>
+        </div>
+        <p class="loc-note">{{ t('nd_loc_credit') }}</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-ghost loc-detect" :disabled="savingLocation" @click="detectLocation">{{ t('nd_loc_detect') }}</button>
+        <button class="btn-ghost" @click="showLocation = false">{{ t('common_cancel') }}</button>
+        <button class="btn-accent-sm" :disabled="savingLocation || !locValid" @click="saveManualLocation">{{ t('common_save') }}</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Transfer ownership -->
   <div v-if="showTransfer" class="modal-overlay" @click.self="showTransfer = false">
     <div class="modal" style="max-width:440px">
@@ -1410,6 +1608,25 @@ async function doTransfer() {
 .detail-page { display: flex; flex-direction: column; }
 
 .cfg-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+.loc-val    { display: inline-flex; align-items: center; gap: 6px; }
+.loc-credit { font-size: 9px; color: var(--muted); text-decoration: underline; text-underline-offset: 2px; }
+.loc-credit:hover { color: var(--text); }
+.loc-map    { position: relative; height: 190px; margin-bottom: 14px; background: var(--bg); border: 1px solid var(--border); border-radius: var(--r); cursor: crosshair; }
+.loc-pin    { position: absolute; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent); transform: translate(-50%, -50%); pointer-events: none; }
+.loc-note   { margin-top: 12px; font-size: 10px; line-height: 1.5; color: var(--muted); }
+.loc-detect { margin-right: auto; }
+.loc-city   { position: relative; }
+.loc-suggest {
+  position: absolute; top: 100%; left: 0; right: 0; z-index: 10; margin-top: 4px;
+  max-height: 220px; overflow-y: auto; list-style: none; padding: 4px;
+  background: var(--surface); border: 1px solid var(--border2); border-radius: var(--r);
+  box-shadow: 0 8px 24px rgba(0,0,0,.35);
+}
+.loc-suggest-opt { display: flex; justify-content: space-between; gap: 10px; padding: 7px 8px; border-radius: 4px; font-size: 11px; cursor: pointer; }
+.loc-suggest-opt.active,
+.loc-suggest-opt:hover { background: var(--surface2); }
+.loc-suggest-meta { color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 .peers-mgmt-list { display: flex; flex-direction: column; gap: 2px; }
 .peers-mgmt-row { display: flex; align-items: center; gap: 10px; padding: 8px 4px; border-bottom: 1px solid var(--border); }

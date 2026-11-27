@@ -27,4 +27,11 @@ export default await Env.create(new URL('../', import.meta.url), {
   WEB_PUBLIC_URL: Env.schema.string.optional(),
   // Comma-separated, for a second dashboard hostname or a staging front.
   EXTRA_CORS_ORIGINS: Env.schema.string.optional(),
+
+  // The DB-IP City Lite file nodes are placed with; empty turns the lookup off.
+  // Defaults to resources/geoip/dbip-city-lite.mmdb. See app/services/geoip.ts.
+  GEOIP_DB_PATH: Env.schema.string.optional(),
+  // The GeoNames places a location is searched in; empty turns search off.
+  // Defaults to resources/geoip/places.tsv. See app/services/places.ts.
+  GEO_PLACES_PATH: Env.schema.string.optional(),
 })

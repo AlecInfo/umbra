@@ -16,6 +16,7 @@ import { markExitRoutesVerified } from '#services/exit_routes'
 import { publicAddress } from '#services/public_address'
 import { ensureDefaultRules, evaluateMetricAlerts } from '#services/alerts'
 import { measuredAt } from '#services/measured_at'
+import { locateNode } from '#services/geoip'
 
 // Next allowed attempt (epoch ms) of the per-node exit-route self-heal.
 // In-memory on purpose: resets on API restart, and the operation is idempotent.
@@ -72,6 +73,7 @@ export default class AgentController {
       status: 'online',
       lastSeenAt: DateTime.now(),
     })
+    await locateNode(node)
     await node.save()
 
     // Issue long-lived agent JWT and mark enroll token as used
@@ -168,6 +170,10 @@ export default class AgentController {
       lastSeenAt: DateTime.now(),
       status: wasOffline ? 'online' : node.status,
     })
+    // Not on every heartbeat: when the address moved, or the node was never placed.
+    if (node.$dirty.ipAddress !== undefined || node.locationSource === null) {
+      await locateNode(node)
+    }
     await node.save()
 
     if (wasOffline) {

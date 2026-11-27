@@ -17,11 +17,14 @@ import NodeEvent from '#models/node_event'
 import ConnectionLog from '#models/connection_log'
 import { readReleaseManifest, compareVersions } from '#services/agent_release'
 import { recordNodeEvent } from '#services/node_events'
+import { locateNode } from '#services/geoip'
 import {
   createNodeValidator,
   updateNodeValidator, transferNodeValidator,
   listNodesValidator,
 } from '#validators/node'
+
+const LOCATION_FIELDS = ['city', 'countryCode', 'latitude', 'longitude'] as const
 
 async function latestMetricForNodes(nodeIds: string[]): Promise<Record<string, any>> {
   if (!nodeIds.length) return {}
@@ -201,6 +204,7 @@ export default class NodesController {
       city: payload.city ?? null,
       latitude: payload.latitude ?? null,
       longitude: payload.longitude ?? null,
+      locationSource: payload.latitude !== undefined ? 'manual' : null,
       hardwareModel: payload.hardwareModel ?? null,
       osVersion: payload.osVersion ?? null,
       status: 'pending',
@@ -231,9 +235,16 @@ export default class NodesController {
     const node = await findNodeWithPermission(auth.getUserOrFail().id, params.id, 'manage')
     if (!node) return response.notFound({ message: 'Node introuvable' })
 
-    const payload = await request.validateUsing(updateNodeValidator)
+    const { autoLocation, ...payload } = await request.validateUsing(updateNodeValidator)
     const previousName = node.name
     node.merge(payload)
+    if (autoLocation) {
+      node.merge({ city: null, countryCode: null, latitude: null, longitude: null, locationSource: null })
+      await locateNode(node)
+    } else if (LOCATION_FIELDS.some((f) => payload[f] !== undefined)) {
+      // Placed by hand: the GeoIP lookup leaves it alone from now on.
+      node.locationSource = 'manual'
+    }
     await node.save()
     if (node.name !== previousName) {
       await recordNodeEvent(node.id, 'renamed', {

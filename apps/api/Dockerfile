@@ -25,6 +25,15 @@ WORKDIR /workspace/apps/api
 RUN node --import=tsx ace.js build --ignore-ts-errors && \
     sed -i 's/\.ts"/\.js"/g' build/package.json
 
+# --- geoip: the local files nodes are placed with (see scripts/fetch-geodata.sh) ---
+# DB-IP is published monthly. GEOIP_MONTH (YYYY-MM, passed by deploy.sh and the CI)
+# changes this layer once a month; without it the first files stay in the build
+# cache. A failed download leaves a file out and the API runs without it.
+FROM alpine:3.20 AS geoip
+ARG GEOIP_MONTH
+COPY apps/api/scripts/fetch-geodata.sh /fetch-geodata.sh
+RUN sh /fetch-geodata.sh /geoip "$GEOIP_MONTH"
+
 # --- runner: production image ---
 FROM node:22-alpine AS runner
 WORKDIR /app
@@ -32,6 +41,7 @@ ENV NODE_ENV=production
 
 COPY --from=builder /workspace/apps/api/build .
 COPY --from=builder /workspace/apps/api/resources ./resources
+COPY --from=geoip /geoip ./resources/geoip
 RUN npm install --omit=dev --ignore-scripts
 
 EXPOSE 3333

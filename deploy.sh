@@ -183,6 +183,8 @@ if [ "${DERP_RUN_LOCAL:-0}" = "1" ]; then
   PROFILES+=(--profile derp)
 fi
 
+# Refreshes the API's GeoIP file once a month (see apps/api/Dockerfile).
+export GEOIP_MONTH="${GEOIP_MONTH:-$(date +%Y-%m)}"
 docker compose "${COMPOSE_FILES[@]}" "${PROFILES[@]}" up -d --build
 
 # The Caddyfile is a bind mount, so editing it changes nothing on its own:

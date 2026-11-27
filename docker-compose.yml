@@ -62,6 +62,8 @@ services:
     build:
       context: .
       dockerfile: apps/api/Dockerfile
+      args:
+        GEOIP_MONTH: ${GEOIP_MONTH:-}
     container_name: umbra-api
     restart: unless-stopped
     ports:

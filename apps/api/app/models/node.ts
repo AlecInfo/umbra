@@ -11,6 +11,8 @@ import ConnectionLog from '#models/connection_log'
 
 export type NodeStatus = 'pending' | 'online' | 'warning' | 'offline' | 'error'
 export type NodeCategory = 'sbc' | 'vps' | 'router' | 'nas' | 'desktop' | 'other'
+// Who placed the node on the map: the API from its public address, or a person.
+export type LocationSource = 'geoip' | 'manual'
 
 export default class Node extends BaseModel {
   @column({ isPrimary: true })
@@ -76,6 +78,9 @@ export default class Node extends BaseModel {
     consume: (value) => (value === null ? null : Number(value)),
   })
   declare longitude: number | null
+
+  @column()
+  declare locationSource: LocationSource | null
 
   @column()
   declare hardwareModel: string | null
