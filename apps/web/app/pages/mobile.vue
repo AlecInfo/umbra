@@ -52,7 +52,7 @@ const STATUS_ORDER: Record<string, number> = {
 }
 
 const sortedNodes = computed(() =>
-    [...store.nodes].sort((a, b) => {
+    store.nodes.toSorted((a, b) => {
       const sd = STATUS_ORDER[a.status]! - STATUS_ORDER[b.status]!
       if (sd !== 0) return sd
       if (a.latency !== null && b.latency !== null) return a.latency - b.latency
