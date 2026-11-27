@@ -85,6 +85,7 @@ const TR: Record<Lang, Record<string, string>> = {
     settings_nav_security:      'Sécurité',
     settings_nav_team:          'Équipe',
     settings_nav_agent:         'Agent & réseau',
+    settings_nav_credits:       'Crédits',
     settings_nav_danger:        'Zone de danger',
 
     // Settings — appearance
@@ -250,6 +251,9 @@ const TR: Record<Lang, Record<string, string>> = {
 
     // Settings — agent
     settings_agent_title:     'Agent & réseau',
+    settings_credits_title:   'Crédits',
+    settings_credits_dbip:    'Place les noeuds à partir de leur IP publique. IP Geolocation by DB-IP, CC BY 4.0.',
+    settings_credits_geonames: 'Villes proposées quand vous placez un noeud à la main. GeoNames, CC BY 4.0.',
     settings_subnet_label:    'Subnet VPN par défaut',
     settings_subnet_sub:      "Plage d'adresses IP du réseau UMBRA",
 
@@ -594,7 +598,7 @@ const TR: Record<Lang, Record<string, string>> = {
     nd_info_arch_tip:    'Architecture du processeur (ex: arm64, x86_64).',
     nd_info_os_tip:      'Version du système d\'exploitation installé sur la machine.',
     nd_info_pubip_tip:   'Adresse IP publique de la machine vue depuis Internet.',
-    nd_loc_tip_geoip:    'Détectée depuis l\'IP publique du noeud, avec une base locale (DB-IP) : aucune adresse ne quitte votre serveur. Suit le noeud s\'il change de réseau.',
+    nd_loc_tip_geoip:    'Détectée depuis l\'IP publique du noeud, avec une base locale (DB-IP) : aucune adresse ne quitte votre serveur. Suit le noeud s\'il change de réseau. Sources : Paramètres › Crédits.',
     nd_loc_tip_manual:   'Définie à la main : la détection automatique ne la modifie plus.',
     nd_loc_tip_none:     'Pas encore détectée : le noeud n\'a pas d\'IP publique connue, ou la base GeoIP ne la connaît pas.',
     nd_loc_edit:         'Modifier la localisation',
@@ -1091,6 +1095,7 @@ const TR: Record<Lang, Record<string, string>> = {
     settings_nav_security:      'Security',
     settings_nav_team:          'Team',
     settings_nav_agent:         'Agent & network',
+    settings_nav_credits:       'Credits',
     settings_nav_danger:        'Danger zone',
 
     // Settings — appearance
@@ -1256,6 +1261,9 @@ const TR: Record<Lang, Record<string, string>> = {
 
     // Settings — agent
     settings_agent_title:     'Agent & network',
+    settings_credits_title:   'Credits',
+    settings_credits_dbip:    'Places nodes from their public IP. IP Geolocation by DB-IP, CC BY 4.0.',
+    settings_credits_geonames: 'Towns suggested when you place a node by hand. GeoNames, CC BY 4.0.',
     settings_subnet_label:    'Default VPN subnet',
     settings_subnet_sub:      'IP address range of the UMBRA network',
 
@@ -1600,7 +1608,7 @@ const TR: Record<Lang, Record<string, string>> = {
     nd_info_arch_tip:    'Processor architecture (e.g. arm64, x86_64).',
     nd_info_os_tip:      'Operating system version installed on the machine.',
     nd_info_pubip_tip:   'Public IP address of the machine as seen from the internet.',
-    nd_loc_tip_geoip:    'Detected from the node\'s public IP with a local database (DB-IP): no address leaves your server. Follows the node if it changes network.',
+    nd_loc_tip_geoip:    'Detected from the node\'s public IP with a local database (DB-IP): no address leaves your server. Follows the node if it changes network. Sources: Settings › Credits.',
     nd_loc_tip_manual:   'Set by hand: automatic detection no longer changes it.',
     nd_loc_tip_none:     'Not detected yet: the node has no known public IP, or the GeoIP database does not know it.',
     nd_loc_edit:         'Edit location',

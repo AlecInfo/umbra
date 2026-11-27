@@ -865,6 +865,7 @@ async function copyTemp() {
         <a href="#equipe">{{ t('settings_nav_team') }}</a>
         <a href="#agent">{{ t('settings_nav_agent') }}</a>
         <a v-if="auth.isOperator" href="#instance">{{ t('inst_nav') }}</a>
+        <a href="#credits">{{ t('settings_nav_credits') }}</a>
         <a href="#danger">{{ t('settings_nav_danger') }}</a>
       </nav>
 
@@ -1196,6 +1197,19 @@ async function copyTemp() {
             </div>
           </div>
           </template>
+        </div>
+
+        <!-- Crédits — the open data UMBRA ships with; CC BY 4.0 asks that it be credited -->
+        <div id="credits" class="card">
+          <div class="card-header"><div class="card-title">{{ t('settings_credits_title') }}</div></div>
+          <div class="card-body">
+            <SettingRow label="DB-IP" :sub="t('settings_credits_dbip')">
+              <a class="btn-ghost-sm" href="https://db-ip.com" target="_blank" rel="noopener">db-ip.com</a>
+            </SettingRow>
+            <SettingRow label="GeoNames" :sub="t('settings_credits_geonames')">
+              <a class="btn-ghost-sm" href="https://www.geonames.org" target="_blank" rel="noopener">geonames.org</a>
+            </SettingRow>
+          </div>
         </div>
 
         <!-- Zone de danger -->

@@ -1206,8 +1206,6 @@ async function doTransfer() {
               <span class="info-lbl">{{ t('nd_info_loc') }}<InfoTip :text="locationTip" /></span>
               <span class="info-val loc-val">
                 {{ node.location }}
-                <!-- CC BY 4.0: DB-IP is credited wherever its data is shown in full. -->
-                <a v-if="node.locationSource === 'geoip'" class="loc-credit" href="https://db-ip.com" target="_blank" rel="noopener">DB-IP</a>
                 <button v-if="canManage" class="icon-btn" :aria-label="t('nd_loc_edit')" :title="t('nd_loc_edit')" @click="openLocation">
                   <UIcon name="i-lucide-pencil" style="width:11px;height:11px" />
                 </button>
@@ -1610,8 +1608,6 @@ async function doTransfer() {
 .cfg-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 
 .loc-val    { display: inline-flex; align-items: center; gap: 6px; }
-.loc-credit { font-size: 9px; color: var(--muted); text-decoration: underline; text-underline-offset: 2px; }
-.loc-credit:hover { color: var(--text); }
 .loc-map    { position: relative; height: 190px; margin-bottom: 14px; background: var(--bg); border: 1px solid var(--border); border-radius: var(--r); cursor: crosshair; }
 .loc-pin    { position: absolute; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent); transform: translate(-50%, -50%); pointer-events: none; }
 .loc-note   { margin-top: 12px; font-size: 10px; line-height: 1.5; color: var(--muted); }
