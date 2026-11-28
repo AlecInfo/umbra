@@ -198,23 +198,27 @@ fi
 # UMBRA_BUILD=1.
 UP_ARGS=(up -d)
 
-# What GitHub's checks say about $SHA: success, pending, failure, none (no check
-# has started yet, or the repository has no CI) or unknown (not a GitHub remote,
-# API unreachable or rate-limited — 60 requests an hour without a token).
+# What GitHub's checks say about $SHA: pending, success, failure, none (no check
+# yet, or a repository without CI) or "unknown (why)" — not a GitHub remote, API
+# unreachable or rate-limited (60 requests an hour per IP without a token).
+# Only used to stop waiting early: "success" does not mean the images exist, the
+# publish jobs only appear once the tests have passed.
 ci_state() {
-  local slug runs
+  local slug body code
   slug="$(git remote get-url origin 2>/dev/null \
     | sed -nE 's#^(https://|git@)github\.com[:/]([^/]+/[^/]+)$#\2#p' | sed 's/\.git$//')"
-  [ -n "$slug" ] || { echo unknown; return; }
-  runs="$(curl -fsS --max-time 10 \
-    "https://api.github.com/repos/${slug}/commits/${SHA}/check-runs?per_page=100" 2>/dev/null)" \
-    || { echo unknown; return; }
+  [ -n "$slug" ] || { echo "unknown (not a GitHub remote)"; return; }
+  body="$(curl -sS --max-time 15 -w '\n%{http_code}' \
+    "https://api.github.com/repos/${slug}/commits/${SHA}/check-runs?per_page=100" 2>&1)" \
+    || { echo "unknown (${body##*$'\n'})"; return; }
+  code="${body##*$'\n'}"
+  [ "$code" = 200 ] || { echo "unknown (HTTP ${code})"; return; }
   python3 -c '
 import json, sys
 try:
     runs = json.loads(sys.argv[1])["check_runs"]
 except Exception:
-    print("unknown"); sys.exit()
+    print("unknown (unreadable answer)"); sys.exit()
 if not runs:
     print("none")
 elif any(r["conclusion"] in ("failure", "cancelled", "timed_out") for r in runs):
@@ -222,7 +226,13 @@ elif any(r["conclusion"] in ("failure", "cancelled", "timed_out") for r in runs)
 elif any(r["status"] != "completed" for r in runs):
     print("pending")
 else:
-    print("success")' "$runs"
+    print("success")' "${body%$'\n'*}"
+}
+
+images_published() {
+  local repo="${UMBRA_IMAGE_REPO:-ghcr.io/alecinfo}"
+  docker buildx imagetools inspect "${repo}/umbra-api:${SHA}" >/dev/null 2>&1 \
+    && docker buildx imagetools inspect "${repo}/umbra-web:${SHA}" >/dev/null 2>&1
 }
 
 SHA="$(git rev-parse HEAD 2>/dev/null || true)"
@@ -235,24 +245,28 @@ elif [ -n "$(git status --porcelain -- apps packages agent pnpm-lock.yaml)" ]; t
   BUILD_REASON="local changes under apps/, packages/ or agent/"
 else
   export UMBRA_IMAGE_TAG="$SHA"
-  # Checks appear a few seconds after a push; none after two minutes means
-  # there is no CI. Gives up after 30 minutes and builds.
+  # Waits for the images themselves. Stops early when CI failed, when no check
+  # has shown up after 2 min (no CI: they appear seconds after a push), or when
+  # CI is done or unreachable for a minute and still nothing is published.
+  # Gives up after 30 minutes.
   WAITED=0
-  while STATE="$(ci_state)"; do
+  STALL=0
+  STATE=""
+  while ! images_published; do
+    STATE="$(ci_state)"
     case "$STATE" in
-      pending|none)
-        if { [ "$STATE" = none ] && [ "$WAITED" -ge 120 ]; } || [ "$WAITED" -ge 1800 ]; then
-          break
-        fi
-        [ "$WAITED" = 0 ] && printf 'Waiting for CI to finish %s (about 5 min) ' "${SHA:0:7}"
-        printf '.'
-        sleep 20
-        WAITED=$((WAITED + 20))
-        ;;
-      *) break ;;
+      failure) break ;;
+      pending) STALL=0 ;;
+      none)    STALL=$((STALL + 1)); [ "$STALL" -ge 6 ] && break ;;
+      *)       STALL=$((STALL + 1)); [ "$STALL" -ge 3 ] && break ;;
     esac
+    [ "$WAITED" -ge 1800 ] && break
+    [ "$WAITED" = 0 ] && printf 'Waiting for CI to publish %s (about 5 min) ' "${SHA:0:7}"
+    printf '.'
+    sleep 20
+    WAITED=$((WAITED + 20))
   done
-  [ "$WAITED" -gt 0 ] && echo " ${STATE} after $((WAITED / 60)) min $((WAITED % 60)) s"
+  [ "$WAITED" -gt 0 ] && echo " $((WAITED / 60)) min $((WAITED % 60)) s"
 
   if [ "$STATE" = failure ]; then
     echo "ERROR: CI failed for ${SHA:0:7}; nothing was deployed." >&2
@@ -262,7 +276,7 @@ else
 
   echo "Pulling the images CI published for ${SHA:0:7}…"
   if ! docker compose "${COMPOSE_FILES[@]}" "${PROFILES[@]}" pull api web; then
-    BUILD_REASON="no published image for ${SHA:0:7} (CI: ${STATE})"
+    BUILD_REASON="no published image for ${SHA:0:7} (CI: ${STATE:-not asked})"
   fi
 fi
 
