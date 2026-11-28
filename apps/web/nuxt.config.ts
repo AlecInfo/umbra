@@ -70,6 +70,16 @@ export default defineNuxtConfig({
   // @nuxt/ui) and served from /_fonts. There used to be a Google Fonts <link>
   // as well: every visitor of a self-hosted VPN dashboard fetched the fonts a
   // second time and handed their IP to Google — and the offline app had none.
+  // Every icon the code names ships in the JavaScript bundle. Left to fetch
+  // them, @nuxt/icon asks this server and, if that takes over 1.5 s (a Pi
+  // loading the Lucide set on first request), falls back to api.iconify.design —
+  // which the CSP now blocks, and which handed every visitor's IP to a third
+  // party. The packaged apps, with no server, fetched every icon from there.
+  icon: {
+    clientBundle: { scan: true },
+    provider: isApp ? 'none' : 'server',
+    fallbackToApi: false,
+  },
   colorMode: {
     preference: 'dark',
     fallback:   'dark',
@@ -86,7 +96,13 @@ export default defineNuxtConfig({
   runtimeConfig: {
     apiBaseSsr: process.env.NUXT_API_BASE_SSR || '',
     public: {
+      // The instance's public API address: what agents and install commands
+      // use, and what the packaged apps call. The web dashboard itself calls
+      // its own server, which relays (server/routes/api/v1).
       apiBase: process.env.NUXT_PUBLIC_API_BASE || 'http://localhost:3333/api/v1',
+      // Packaged apps: no server of ours to hold the session in an HttpOnly
+      // cookie, so the page keeps the token and sends it itself.
+      app: isApp,
     },
   },
 })

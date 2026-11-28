@@ -59,6 +59,17 @@ export function useServerUrl() {
   }
 }
 
+/**
+ * Where the page sends its API calls. On the web, the dashboard's own server,
+ * which holds the session cookie and relays (server/routes/api/v1). In the
+ * packaged apps, the instance itself. Call it during setup: it needs the Nuxt
+ * context, which an event handler such as beforeunload no longer has.
+ */
+export function browserApiBase(): string {
+  const config = useRuntimeConfig()
+  return config.public.app ? currentApiBase(config.public.apiBase) : '/api/v1'
+}
+
 /** Non-reactive read, for callers outside a component (useApi, plugins). */
 export function currentApiBase(fallback: string): string {
   if (!import.meta.client || !isDesktopApp()) return fallback

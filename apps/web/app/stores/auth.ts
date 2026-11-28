@@ -19,14 +19,21 @@ export interface ApiUser {
 interface AuthResponse {
   user: ApiUser
   mustChangePassword?: boolean
-  token: { type: string; value: string; expiresAt: string | null }
+  // Only in the packaged apps: on the web the dashboard's server keeps it.
+  token?: { type: string; value: string; expiresAt: string | null }
 }
 
 export const useAuthStore = defineStore('auth', () => {
-  const token = useCookie<string | null>('umbra-auth-token', {
-    maxAge: 60 * 60 * 24 * 30,
-    sameSite: 'lax',
-  })
+  // On the web the session token is an HttpOnly cookie this page never sees
+  // (server/utils/session.ts); `signedIn` only says one exists. The packaged
+  // apps have no server in between, so there the page keeps the token and
+  // sends it itself. Not a cookie the web build reads, and never part of the
+  // store's state there: Pinia serializes state into the rendered HTML.
+  const appMode = useRuntimeConfig().public.app
+  const token = appMode
+    ? useCookie<string | null>('umbra-auth-token', { maxAge: 60 * 60 * 24 * 30, sameSite: 'lax' })
+    : ref<string | null>(null)
+  const signedIn = useCookie<string | null>('umbra-signed-in')
   const user = ref<ApiUser | null>(null)
   // Set on accounts provisioned with a temporary password: the dashboard
   // blocks on a change-password modal until it clears.
@@ -34,14 +41,27 @@ export const useAuthStore = defineStore('auth', () => {
   // Whether the server can send email at all (SMTP configured).
   const mailEnabled = ref(false)
 
-  const isAuthenticated = computed(() => !!token.value)
+  const isAuthenticated = computed(() => appMode ? !!token.value : !!signedIn.value)
   const isOperator = computed(() => user.value?.instanceRole === 'operator')
 
-  function apiBase() {
-    // Not useApi(): this store is what useApi() reads its token from, so it
-    // talks to the API directly. It still has to honour the address the
-    // packaged apps were pointed at, which is not the one baked in at build.
-    return currentApiBase(useRuntimeConfig().public.apiBase)
+  // Not useApi(): this store is what useApi() reads its token from.
+  const apiBase = browserApiBase
+
+  // The server set or cleared the cookies; this copy of them is stale.
+  function syncSession() {
+    if (!appMode) refreshCookie('umbra-signed-in')
+  }
+
+  function authHeaders(): Record<string, string> | undefined {
+    return token.value ? { Authorization: `Bearer ${token.value}` } : undefined
+  }
+
+  /** Drops the session on this side, once the server has refused it. */
+  function forget() {
+    token.value = null
+    user.value = null
+    mustChangePassword.value = false
+    syncSession()
   }
 
   async function login(email: string, password: string) {
@@ -50,7 +70,8 @@ export const useAuthStore = defineStore('auth', () => {
       body: { email, password },
     })
     clearAccountState()
-    token.value = res.token.value
+    if (res.token) token.value = res.token.value
+    syncSession()
     user.value = res.user
     mustChangePassword.value = res.mustChangePassword ?? false
   }
@@ -61,23 +82,19 @@ export const useAuthStore = defineStore('auth', () => {
       body: { email, password, name },
     })
     clearAccountState()
-    token.value = res.token.value
+    if (res.token) token.value = res.token.value
+    syncSession()
     user.value = res.user
     mustChangePassword.value = false
   }
 
   async function logout() {
-    if (token.value) {
+    if (isAuthenticated.value) {
       try {
-        await $fetch(`${apiBase()}/auth/logout`, {
-          method: 'POST',
-          headers: { Authorization: `Bearer ${token.value}` },
-        })
+        await $fetch(`${apiBase()}/auth/logout`, { method: 'POST', headers: authHeaders() })
       } catch { /* ignore */ }
     }
-    token.value = null
-    user.value = null
-    mustChangePassword.value = false
+    forget()
     clearAccountState()
   }
 
@@ -90,11 +107,11 @@ export const useAuthStore = defineStore('auth', () => {
   }
 
   async function fetchMe() {
-    if (!token.value) return
+    if (!isAuthenticated.value) return
     try {
       const res = await $fetch<{ user: ApiUser; mustChangePassword?: boolean; mailEnabled?: boolean }>(
         `${apiBase()}/auth/me`,
-        { headers: { Authorization: `Bearer ${token.value}` } }
+        { headers: authHeaders() }
       )
       user.value = res.user
       mustChangePassword.value = res.mustChangePassword ?? false
@@ -103,12 +120,9 @@ export const useAuthStore = defineStore('auth', () => {
       // Only the server saying the token is no good ends the session. An
       // unreachable server (Pi rebooting, tunnel down, app opened offline)
       // says nothing about the token, and used to sign people out.
-      if (e?.response?.status === 401) {
-        token.value = null
-        user.value = null
-      }
+      if (e?.response?.status === 401) forget()
     }
   }
 
-  return { token, user, mustChangePassword, mailEnabled, isAuthenticated, isOperator, login, register, logout, fetchMe }
+  return { token, user, mustChangePassword, mailEnabled, isAuthenticated, isOperator, login, register, logout, forget, fetchMe, authHeaders }
 })

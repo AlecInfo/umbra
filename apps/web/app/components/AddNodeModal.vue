@@ -9,7 +9,8 @@ const emit = defineEmits<{ close: [], created: [nodeId: string] }>()
 const store = useNodesStore()
 const auth  = useAuthStore()
 const { t } = useT()
-const { public: { apiBase } } = useRuntimeConfig()
+// Set during setup: the beforeunload handler below runs without the Nuxt context.
+const apiBase = browserApiBase()
 
 const nodeName = ref('')
 const category = ref<'sbc' | 'vps' | 'router' | 'nas' | 'desktop' | 'other'>('sbc')
@@ -65,7 +66,7 @@ function onBeforeUnload() {
     fetch(`${apiBase}/nodes/${createdNodeId.value}`, {
       method: 'DELETE',
       keepalive: true,
-      headers: auth.token ? { Authorization: `Bearer ${auth.token}` } : undefined,
+      headers: auth.authHeaders(),
     })
   } catch { /* ignore */ }
 }

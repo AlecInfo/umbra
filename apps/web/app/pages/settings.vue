@@ -277,8 +277,7 @@ async function deleteAccount() {
   try {
     const api = useApi()
     await api('/auth/account', { method: 'DELETE' })
-    auth.token = null
-    auth.user  = null
+    auth.forget()
     await navigateTo('/login')
   } catch (e: any) {
     notify({ title: t('notif_delete_failed'), description: e?.data?.message, type: 'error' })

@@ -9,7 +9,8 @@ definePageMeta({ layout: 'auth' })
 const auth  = useAuthStore()
 const store = useNodesStore()
 const { t } = useT()
-const { public: { apiBase } } = useRuntimeConfig()
+// Set during setup: the beforeunload handler below runs without the Nuxt context.
+const apiBase = browserApiBase()
 
 const step     = ref(2)
 const nodeName = ref('')
@@ -144,7 +145,7 @@ function onBeforeUnload() {
     fetch(`${apiBase}/nodes/${createdNodeId.value}`, {
       method: 'DELETE',
       keepalive: true,
-      headers: auth.token ? { Authorization: `Bearer ${auth.token}` } : undefined,
+      headers: auth.authHeaders(),
     })
   } catch { /* ignore */ }
 }
