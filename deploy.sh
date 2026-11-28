@@ -189,10 +189,42 @@ fi
 # the published API image is also the only one carrying signed agent binaries
 # unless ./agent/build-releases.sh was run on this host.
 #
+# A deploy started right after a push waits for that commit's CI rather than
+# building: CI takes about five minutes, a build on a Pi twelve. A commit whose
+# CI failed is not deployed at all — it failed its tests.
+#
 # Built here instead when the code differs from any commit (local edits), when
-# CI has not published this commit (still running, failed, or a fork with no
-# CI), or when UMBRA_BUILD=1.
+# there is no CI to wait for (a fork, a host without GitHub access), or when
+# UMBRA_BUILD=1.
 UP_ARGS=(up -d)
+
+# What GitHub's checks say about $SHA: success, pending, failure, none (no check
+# has started yet, or the repository has no CI) or unknown (not a GitHub remote,
+# API unreachable or rate-limited — 60 requests an hour without a token).
+ci_state() {
+  local slug runs
+  slug="$(git remote get-url origin 2>/dev/null \
+    | sed -nE 's#^(https://|git@)github\.com[:/]([^/]+/[^/]+)$#\2#p' | sed 's/\.git$//')"
+  [ -n "$slug" ] || { echo unknown; return; }
+  runs="$(curl -fsS --max-time 10 \
+    "https://api.github.com/repos/${slug}/commits/${SHA}/check-runs?per_page=100" 2>/dev/null)" \
+    || { echo unknown; return; }
+  python3 -c '
+import json, sys
+try:
+    runs = json.loads(sys.argv[1])["check_runs"]
+except Exception:
+    print("unknown"); sys.exit()
+if not runs:
+    print("none")
+elif any(r["conclusion"] in ("failure", "cancelled", "timed_out") for r in runs):
+    print("failure")
+elif any(r["status"] != "completed" for r in runs):
+    print("pending")
+else:
+    print("success")' "$runs"
+}
+
 SHA="$(git rev-parse HEAD 2>/dev/null || true)"
 BUILD_REASON=""
 if [ "${UMBRA_BUILD:-0}" = "1" ]; then
@@ -203,15 +235,39 @@ elif [ -n "$(git status --porcelain -- apps packages agent pnpm-lock.yaml)" ]; t
   BUILD_REASON="local changes under apps/, packages/ or agent/"
 else
   export UMBRA_IMAGE_TAG="$SHA"
+  # Checks appear a few seconds after a push; none after two minutes means
+  # there is no CI. Gives up after 30 minutes and builds.
+  WAITED=0
+  while STATE="$(ci_state)"; do
+    case "$STATE" in
+      pending|none)
+        if { [ "$STATE" = none ] && [ "$WAITED" -ge 120 ]; } || [ "$WAITED" -ge 1800 ]; then
+          break
+        fi
+        [ "$WAITED" = 0 ] && printf 'Waiting for CI to finish %s (about 5 min) ' "${SHA:0:7}"
+        printf '.'
+        sleep 20
+        WAITED=$((WAITED + 20))
+        ;;
+      *) break ;;
+    esac
+  done
+  [ "$WAITED" -gt 0 ] && echo " ${STATE} after $((WAITED / 60)) min $((WAITED % 60)) s"
+
+  if [ "$STATE" = failure ]; then
+    echo "ERROR: CI failed for ${SHA:0:7}; nothing was deployed." >&2
+    echo "       Fix it and push again, or deploy it anyway with UMBRA_BUILD=1 ./deploy.sh" >&2
+    exit 1
+  fi
+
   echo "Pulling the images CI published for ${SHA:0:7}…"
   if ! docker compose "${COMPOSE_FILES[@]}" "${PROFILES[@]}" pull api web; then
-    BUILD_REASON="no published image for ${SHA:0:7} (CI still running or failed?)"
+    BUILD_REASON="no published image for ${SHA:0:7} (CI: ${STATE})"
   fi
 fi
 
 if [ -n "$BUILD_REASON" ]; then
-  echo "Building the images on this host: $BUILD_REASON. This takes a few minutes."
-  echo "  (If CI is still running, Ctrl-C and run ./deploy.sh again once it is done.)"
+  echo "Building the images on this host: $BUILD_REASON. This takes a while."
   export UMBRA_IMAGE_TAG="local"
   # Refreshes the API's GeoIP file once a month (see apps/api/Dockerfile).
   export GEOIP_MONTH="${GEOIP_MONTH:-$(date +%Y-%m)}"

@@ -90,8 +90,10 @@ publishes both architectures.
 
 `deploy.sh` does not build them: it pulls the API and web images CI published
 for the commit you have checked out (tagged with its SHA), which takes seconds
-instead of several minutes on a Pi. It builds them on the host instead when there
-is no such image — CI still running or failed, a fork without CI — when files
+instead of several minutes on a Pi. Run right after a push, it waits for that
+commit's CI to finish (about five minutes, by asking GitHub's public API), and it
+refuses to deploy a commit whose CI failed. It builds them on the host instead
+when there is no CI to wait for — a fork, no access to GitHub — when files
 under `apps/`, `packages/` or `agent/` have local changes, or when you ask for it
 with `UMBRA_BUILD=1 ./deploy.sh`. `UMBRA_IMAGE_REPO` points it at another
 registry (default `ghcr.io/alecinfo`).
