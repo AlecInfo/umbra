@@ -38,7 +38,7 @@ watch(now, () => {
   }
 })
 
-const categories = computed(() => [
+const categories = computed((): { value: typeof category.value; name: string; desc: string }[] => [
   { value: 'sbc',     name: t('onb_cat_sbc'),     desc: t('addnode_cat_sbc_d')    },
   { value: 'vps',     name: t('onb_cat_vps'),     desc: t('addnode_cat_vps_d')    },
   { value: 'router',  name: t('onb_cat_router'),  desc: t('onb_cat_router_d')     },

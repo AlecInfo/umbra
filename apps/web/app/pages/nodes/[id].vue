@@ -396,7 +396,7 @@ const SHARE_COLORS = ['#4fffb0', '#7b6ef6', '#4fa8ff', '#ffb74f', '#ff4f6b']
 function colorFor(seed: string) {
   let h = 0
   for (const c of seed) h = (h * 31 + c.charCodeAt(0)) >>> 0
-  return SHARE_COLORS[h % SHARE_COLORS.length]
+  return SHARE_COLORS[h % SHARE_COLORS.length]!
 }
 
 function toGrant(g: any): ShareGrant {

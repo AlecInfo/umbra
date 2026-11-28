@@ -9,6 +9,7 @@
     "dev:app": "UMBRA_APP=1 nuxt dev",
     "generate": "nuxt generate",
     "preview": "nuxt preview",
+    "typecheck": "nuxt typecheck",
     "postinstall": "nuxt prepare"
   },
   "dependencies": {
@@ -25,6 +26,8 @@
     "vue-router": "^4.6.4"
   },
   "devDependencies": {
-    "@iconify-json/lucide": "^1.2.96"
+    "@iconify-json/lucide": "^1.2.96",
+    "typescript": "^5.9.3",
+    "vue-tsc": "^3.2.5"
   }
 }

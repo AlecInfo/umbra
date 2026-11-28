@@ -33,6 +33,9 @@ jobs:
       - name: Typecheck API
         run: pnpm --filter=api typecheck
 
+      - name: Typecheck web
+        run: pnpm --filter=web typecheck
+
       - name: Build web
         run: pnpm --filter=web build
 

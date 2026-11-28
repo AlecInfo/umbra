@@ -312,7 +312,7 @@ const AVATAR_COLORS = ['#4fffb0', '#7b6ef6', '#4fa8ff', '#ffb74f', '#ff4f6b']
 function avatarFor(seed: string) {
   let h = 0
   for (const c of seed) h = (h * 31 + c.charCodeAt(0)) >>> 0
-  return AVATAR_COLORS[h % AVATAR_COLORS.length]
+  return AVATAR_COLORS[h % AVATAR_COLORS.length]!
 }
 function toMember(m: any): OrgMember {
   const label = m.name || m.email || '?'
@@ -331,7 +331,7 @@ function inviteAsMember(i: PendingInvite): OrgMember {
     id:     i.id,
     name:   i.email,
     email:  i.email,
-    avatar: i.email[0].toUpperCase(),
+    avatar: i.email.charAt(0).toUpperCase(),
     color:  'var(--surface2)',
     role:   i.role,
     status: 'pending',
@@ -1069,7 +1069,7 @@ async function copyTemp() {
               <div class="inst-col-list">
               <div v-for="u in pagedUsers" :key="u.id" class="org-member-row">
                 <div class="member-avatar" :style="`background: ${avatarFor(u.id)}`">
-                  {{ (u.name || u.email)[0].toUpperCase() }}
+                  {{ (u.name || u.email).charAt(0).toUpperCase() }}
                 </div>
                 <div class="member-info">
                   <div class="member-name">
@@ -1121,7 +1121,7 @@ async function copyTemp() {
               <template v-for="o in pagedOrgs" :key="o.id">
                 <div class="org-member-row" style="cursor:pointer" @click="openOrgId = openOrgId === o.id ? null : o.id">
                   <div class="member-avatar" :style="`background: ${avatarFor(o.id)}`">
-                    {{ o.name[0].toUpperCase() }}
+                    {{ o.name.charAt(0).toUpperCase() }}
                   </div>
                   <div class="member-info">
                     <div class="member-name">
