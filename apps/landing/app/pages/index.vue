@@ -5,8 +5,8 @@ const toast = useToast()
 // ── SEO réactif selon la langue ──────────────────────────────────
 useSeoMeta({
   description: () => lang.value === 'fr'
-    ? 'Reprends le contrôle de ton réseau. UMBRA est un client VPN open-source qui se connecte à ton infrastructure. Tes données ne transitent que par des serveurs que tu contrôles.'
-    : 'Take back control of your network. UMBRA is an open-source VPN client that connects to your own infrastructure. Your data only flows through servers you control.'
+    ? 'UMBRA relie tes machines en un réseau privé WireGuard piloté depuis ton propre serveur. Accède à ton homelab de partout sans ouvrir de port. Open-source, gratuit pour toujours.'
+    : 'UMBRA links your machines into one private WireGuard network run from your own server. Reach your homelab from anywhere without opening a port. Open-source, free forever.'
 })
 useHead(computed(() => ({ htmlAttrs: { lang: lang.value } })))
 
@@ -118,6 +118,7 @@ onUnmounted(() => {
 
     <!-- ─── S1 HERO ──────────────────────────────────────── -->
     <section class="l-hero">
+      <LandingGlobe />
       <div class="l-hero-inner">
         <div class="l-hero-text">
           <div class="l-eyebrow">
@@ -127,7 +128,7 @@ onUnmounted(() => {
           <h1 class="l-hero-title">
             {{ t('hero_t1') }}<br>
             {{ t('hero_t2') }}<br>
-            <span class="l-title-grad">{{ t('hero_t3') }}</span>
+            <span class="l-hero-accent">{{ t('hero_t3') }}</span>
           </h1>
           <p class="l-hero-sub">
             {{ t('hero_sub') }}
@@ -163,132 +164,13 @@ onUnmounted(() => {
           </div>
         </div>
       </div>
-
-      <LandingGlobe />
-
-      <div
-        class="l-hero-scroll"
-        aria-hidden="true"
-      >
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          width="18"
-          height="18"
-        >
-          <path
-            d="M12 5v14M5 12l7 7 7-7"
-            stroke="currentColor"
-            stroke-width="1.5"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          />
-        </svg>
-      </div>
     </section>
 
-    <!-- Stats strip -->
-    <div class="l-strip">
-      <div class="l-strip-inner">
-        <div class="l-strip-item reveal">
-          <div
-            class="l-strip-val"
-            style="font-size:18px;letter-spacing:.02em"
-          >
-            WireGuard
-          </div>
-          <div class="l-strip-lbl">
-            {{ t('strip_proto') }}
-          </div>
-        </div>
-        <div class="l-strip-item reveal d1">
-          <div class="l-strip-val">
-            E2E
-          </div>
-          <div class="l-strip-lbl">
-            {{ t('strip_enc') }}
-          </div>
-        </div>
-        <div class="l-strip-item reveal d2">
-          <div
-            class="l-strip-val"
-            style="color:var(--accent)"
-          >
-            &lt; 5ms
-          </div>
-          <div class="l-strip-lbl">
-            {{ t('strip_lat') }}
-          </div>
-        </div>
-        <div class="l-strip-item reveal d3">
-          <div
-            class="l-strip-val"
-            style="color:var(--accent)"
-          >
-            100%
-          </div>
-          <div class="l-strip-lbl">
-            {{ t('strip_self') }}
-          </div>
-        </div>
-      </div>
-    </div>
+    <!-- ─── Product shot, right under the hero ──────────────── -->
+    <LandingDemo />
 
     <!-- ─── S2 LE PROBLÈME ────────────────────────────────── -->
-    <section
-      id="problem"
-      class="l-section alt"
-    >
-      <div class="wrap">
-        <div class="l-sh reveal">
-          <div class="l-sh-eyebrow">
-            {{ t('prob_eyebrow') }}
-          </div>
-          <h2 class="l-sh-title">
-            {{ t('prob_t1') }}<br>
-            <span style="color:var(--muted)">{{ t('prob_t2') }}</span>
-          </h2>
-        </div>
-        <div class="l-prob-grid">
-          <div class="l-prob-card reveal">
-            <div class="l-prob-num">
-              01
-            </div>
-            <div class="l-prob-title">
-              {{ t('prob_1t') }}
-            </div>
-            <div class="l-prob-desc">
-              {{ t('prob_1d') }}
-            </div>
-          </div>
-          <div class="l-prob-card reveal d1">
-            <div class="l-prob-num">
-              02
-            </div>
-            <div class="l-prob-title">
-              {{ t('prob_2t') }}
-            </div>
-            <div class="l-prob-desc">
-              {{ t('prob_2d') }}
-            </div>
-          </div>
-          <div class="l-prob-card reveal d2">
-            <div class="l-prob-num">
-              03
-            </div>
-            <div class="l-prob-title">
-              {{ t('prob_3t') }}
-            </div>
-            <div class="l-prob-desc">
-              {{ t('prob_3d') }}
-            </div>
-          </div>
-        </div>
-        <div class="l-prob-transition reveal d3">
-          <em>{{ t('prob_transition') }}</em>
-        </div>
-      </div>
-    </section>
+    <LandingTrust />
 
     <!-- ─── S3 TERMINAL ───────────────────────────────────── -->
     <LandingTerminal />
@@ -309,12 +191,9 @@ onUnmounted(() => {
         </div>
         <div class="l-feat-grid">
           <div class="l-feat-card reveal">
-            <div class="l-feat-card-num">
-              01
-            </div>
             <div class="l-feat-icon g">
               <UIcon
-                name="i-lucide-shield-off"
+                name="i-lucide-route"
                 style="width:18px;height:18px"
               />
             </div>
@@ -326,13 +205,9 @@ onUnmounted(() => {
             </div>
             <div class="l-feat-card-proof">
               <span class="l-feat-proof-tag accent">{{ t('pill_1_tag1') }}</span>
-              <span class="l-feat-proof-tag">{{ t('pill_1_tag2') }}</span>
             </div>
           </div>
           <div class="l-feat-card reveal d1">
-            <div class="l-feat-card-num">
-              02
-            </div>
             <div class="l-feat-icon p">
               <UIcon
                 name="i-lucide-zap"
@@ -346,16 +221,10 @@ onUnmounted(() => {
               {{ t('pill_2d') }}
             </div>
             <div class="l-feat-card-proof">
-              <div class="l-feat-proof-stat">
-                <span class="l-feat-proof-val">&lt;5</span><span class="l-feat-proof-unit">ms</span>
-              </div>
               <span class="l-feat-proof-tag">{{ t('pill_2_tag1') }}</span>
             </div>
           </div>
           <div class="l-feat-card reveal d2">
-            <div class="l-feat-card-num">
-              03
-            </div>
             <div class="l-feat-icon b">
               <UIcon
                 name="i-lucide-github"
@@ -374,9 +243,6 @@ onUnmounted(() => {
             </div>
           </div>
           <div class="l-feat-card reveal d3">
-            <div class="l-feat-card-num">
-              04
-            </div>
             <div class="l-feat-icon y">
               <UIcon
                 name="i-lucide-layout-dashboard"
@@ -397,19 +263,30 @@ onUnmounted(() => {
               <span class="l-feat-proof-tag"><UIcon
                 name="i-lucide-monitor"
                 style="width:9px;height:9px"
-              />Desktop</span>
-              <span class="l-feat-proof-tag"><UIcon
-                name="i-lucide-smartphone"
-                style="width:9px;height:9px"
-              />Mobile</span>
+              />{{ t('pill_4_soon') }}</span>
+            </div>
+          </div>
+          <div class="l-feat-card reveal d4">
+            <div class="l-feat-icon g">
+              <UIcon
+                name="i-lucide-users"
+                style="width:18px;height:18px"
+              />
+            </div>
+            <div class="l-feat-card-title">
+              {{ t('pill_5t') }}
+            </div>
+            <div class="l-feat-card-desc">
+              {{ t('pill_5d') }}
+            </div>
+            <div class="l-feat-card-proof">
+              <span class="l-feat-proof-tag">{{ t('pill_5_tag1') }}</span>
+              <span class="l-feat-proof-tag">{{ t('pill_5_tag2') }}</span>
             </div>
           </div>
         </div>
       </div>
     </section>
-
-    <!-- ─── S5 DÉMO INTERACTIVE ───────────────────────────── -->
-    <LandingDemo />
 
     <!-- ─── S6 COMMENT ÇA MARCHE ──────────────────────────── -->
     <section
@@ -454,8 +331,9 @@ onUnmounted(() => {
                   {{ t('how_1d') }}
                 </div>
                 <div class="l-tl-code block">
-                  <span class="cmd-line"><span class="cmd-prompt">$ </span>curl -fsSL https://get.umbravpn.io | sh</span>
-                  <span class="cmd-line muted">✓ Headscale · WireGuard · API · Dashboard</span>
+                  <span class="cmd-line"><span class="cmd-prompt">$ </span>git clone https://github.com/AlecInfo/umbra.git</span>
+                  <span class="cmd-line"><span class="cmd-prompt">$ </span>cd umbra &amp;&amp; ./deploy.sh</span>
+                  <span class="cmd-line muted">✓ Headscale · API · Dashboard</span>
                 </div>
               </div>
             </div>
@@ -471,7 +349,7 @@ onUnmounted(() => {
                   {{ t('how_2d') }}
                 </div>
                 <div class="l-tl-code block white">
-                  <span class="cmd-line"><span class="cmd-prompt">$ </span>curl -sSL https://get.umbravpn.io | bash -s -- \</span>
+                  <span class="cmd-line"><span class="cmd-prompt">$ </span>curl -sSL https://vpn.example.com/install.sh | bash -s -- \</span>
                   <span class="cmd-line">&nbsp;&nbsp;--name=<span class="green">raspi-home</span> \</span>
                   <span class="cmd-line">&nbsp;&nbsp;--token=<span class="purple">umbra_reg_a4f2e9c3d1b0...</span></span>
                 </div>
@@ -578,14 +456,6 @@ onUnmounted(() => {
           </div>
         </div>
 
-        <div class="l-os-notp reveal d2">
-          <UIcon
-            name="i-lucide-shield-check"
-            style="width:13px;height:13px;color:var(--accent);flex-shrink:0"
-          />
-          {{ t('os_notp_txt') }}
-        </div>
-
         <div class="l-os-cta reveal d3">
           <div class="l-os-quote">
             {{ t('os_trust') }} <span style="color:var(--accent);font-style:normal">{{ t('os_code') }}</span>
@@ -649,14 +519,14 @@ onUnmounted(() => {
           </h2>
         </div>
         <div class="l-use-grid">
-          <div class="l-use-card reveal">
+          <div class="l-use-card frame reveal">
             <div class="l-use-icon g">
               <UIcon
                 name="i-lucide-laptop"
                 style="width:20px;height:20px"
               />
             </div>
-            <div class="l-use-label">
+            <div class="frame-title">
               {{ t('use_1_label') }}
             </div>
             <div class="l-use-name">
@@ -666,14 +536,14 @@ onUnmounted(() => {
               {{ t('use_1_quote') }}
             </p>
           </div>
-          <div class="l-use-card reveal d1">
+          <div class="l-use-card frame reveal d1">
             <div class="l-use-icon p">
               <UIcon
                 name="i-lucide-users"
                 style="width:20px;height:20px"
               />
             </div>
-            <div class="l-use-label">
+            <div class="frame-title">
               {{ t('use_2_label') }}
             </div>
             <div class="l-use-name">
@@ -683,14 +553,14 @@ onUnmounted(() => {
               {{ t('use_2_quote') }}
             </p>
           </div>
-          <div class="l-use-card reveal d2">
+          <div class="l-use-card frame reveal d2">
             <div class="l-use-icon b">
               <UIcon
                 name="i-lucide-lock"
                 style="width:20px;height:20px"
               />
             </div>
-            <div class="l-use-label">
+            <div class="frame-title">
               {{ t('use_3_label') }}
             </div>
             <div class="l-use-name">
@@ -704,14 +574,20 @@ onUnmounted(() => {
       </div>
     </section>
 
+    <LandingFaq />
+
     <!-- ─── S10 WAITLIST CTA ──────────────────────────────── -->
     <section
       id="waitlist"
       class="l-cta"
     >
+      <LandingContours
+        :seed="41"
+        class="l-contours-frame"
+      />
       <h2 class="l-cta-title reveal">
         {{ t('cta_t1') }}<br>
-        <span class="l-title-grad">{{ t('cta_t2') }}</span>
+        <span class="l-hero-accent">{{ t('cta_t2') }}</span>
       </h2>
       <p class="l-cta-sub reveal d1">
         {{ t('cta_sub') }}

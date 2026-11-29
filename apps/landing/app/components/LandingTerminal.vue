@@ -1,25 +1,5 @@
 <script setup lang="ts">
-const { lang, t } = useLandingT()
-const toast = useToast()
-
-async function copyCmd() {
-  try {
-    await navigator.clipboard.writeText('curl -fsSL https://get.umbravpn.io | sh')
-    toast.add({
-      title: lang.value === 'fr' ? 'Commande copiée !' : 'Command copied!',
-      icon: 'i-lucide-check',
-      color: 'success',
-      duration: 2000
-    })
-  } catch {
-    toast.add({
-      title: lang.value === 'fr' ? 'Impossible de copier' : 'Failed to copy',
-      icon: 'i-lucide-x',
-      color: 'error',
-      duration: 2000
-    })
-  }
-}
+const { t } = useLandingT()
 
 // ── Terminal animation ───────────────────────────────────────────
 const termSection = ref<HTMLElement>()
@@ -27,23 +7,19 @@ const termHtml = ref('')
 const termDone = ref(false)
 
 interface Seg { text: string, cls: string, speed: number }
+// The real enrollment: the command the dashboard hands out, and what install.sh prints.
 const TERM: Seg[] = [
-  { text: '$ umbra connect --node ch-geneva-01\n', cls: '', speed: 52 },
+  { text: '$ curl -sSL https://vpn.example.com/install.sh | bash -s -- \\\n', cls: '', speed: 34 },
+  { text: '    --name=raspi-home --token=umbra_reg_a4f2e9…\n', cls: '', speed: 34 },
   { text: '\n', cls: '', speed: 110 },
-  { text: '  Resolving node...', cls: 't-dim', speed: 26 },
-  { text: '          ✓\n', cls: 't-ok', speed: 10 },
-  { text: '  WireGuard handshake...', cls: 't-dim', speed: 26 },
-  { text: '     ✓\n', cls: 't-ok', speed: 10 },
-  { text: '  Authenticating...', cls: 't-dim', speed: 26 },
-  { text: '          ✓\n', cls: 't-ok', speed: 10 },
-  { text: '\n', cls: '', speed: 75 },
-  { text: '  Connected to ch-geneva-01\n', cls: 't-bright', speed: 20 },
-  { text: '  ──────────────────────────────\n', cls: 't-dim', speed: 6 },
-  { text: '  IP        ', cls: 't-dim', speed: 16 }, { text: '10.0.0.2\n', cls: 't-ok', speed: 26 },
-  { text: '  Latency   ', cls: 't-dim', speed: 16 }, { text: '4ms\n', cls: 't-ok', speed: 26 },
-  { text: '  Protocol  ', cls: 't-dim', speed: 16 }, { text: 'WireGuard\n', cls: 't-ok', speed: 26 },
-  { text: '  Endpoint  ', cls: 't-dim', speed: 16 }, { text: '[YOUR SERVER]:51820\n', cls: '', speed: 26 },
-  { text: '\n  Your traffic is now routed through\n  infrastructure you control.\n\n', cls: 't-bright', speed: 14 },
+  { text: '→ Installing Tailscale...\n', cls: 't-dim', speed: 18 },
+  { text: '→ Enabling IP forwarding...\n', cls: 't-dim', speed: 18 },
+  { text: '→ Downloading umbra-agent (linux-arm64)...\n', cls: 't-dim', speed: 18 },
+  { text: '✓ umbra-agent installed\n', cls: 't-ok', speed: 14 },
+  { text: '→ Registering node...\n', cls: 't-dim', speed: 18 },
+  { text: '\n', cls: '', speed: 90 },
+  { text: '✓ Node registered and agent started.\n', cls: 't-bright', speed: 16 },
+  { text: '→ Check status: sudo systemctl status umbra-agent\n\n', cls: 't-dim', speed: 14 },
   { text: '$ ', cls: '', speed: 45 }
 ]
 
@@ -60,17 +36,40 @@ function startTerminal() {
 
   function append(char: string, cls: string) {
     const e = char === '<' ? '&lt;' : char === '>' ? '&gt;' : char === '&' ? '&amp;' : char
-    if (char === '\n') { flush(); html += '<br>'; curCls = ''; termHtml.value = html; return }
-    if (cls === curCls) { buf += e } else { flush(); curCls = cls; buf = e }
+    if (char === '\n') {
+      flush()
+      html += '<br>'
+      curCls = ''
+      termHtml.value = html
+      return
+    }
+    if (cls === curCls) {
+      buf += e
+    } else {
+      flush()
+      curCls = cls
+      buf = e
+    }
     termHtml.value = html + (curCls ? `<span class="${curCls}">${buf}</span>` : buf)
   }
 
   function step() {
     const seg = TERM[si]
-    if (!seg) { flush(); termHtml.value = html + (curCls ? `<span class="${curCls}">${buf}</span>` : buf); termDone.value = true; return }
+    if (!seg) {
+      flush()
+      termHtml.value = html + (curCls ? `<span class="${curCls}">${buf}</span>` : buf)
+      termDone.value = true
+      return
+    }
     const char = seg.text[ci]
-    if (char === undefined) { si++; ci = 0; step(); return }
-    append(char, seg.cls); ci++
+    if (char === undefined) {
+      si++
+      ci = 0
+      step()
+      return
+    }
+    append(char, seg.cls)
+    ci++
     stepTimeout = setTimeout(step, seg.speed + Math.random() * (seg.speed * 0.25))
   }
 
@@ -82,7 +81,10 @@ let termObs: IntersectionObserver | null = null
 
 function setupTermObs() {
   termObs = new IntersectionObserver((entries) => {
-    if (entries[0]?.isIntersecting) { startTerminal(); termObs?.disconnect() }
+    if (entries[0]?.isIntersecting) {
+      startTerminal()
+      termObs?.disconnect()
+    }
   }, { threshold: 0.3 })
   if (termSection.value) termObs.observe(termSection.value)
 }
@@ -119,14 +121,11 @@ onUnmounted(() => {
               name="i-lucide-terminal"
               style="width:11px;height:11px"
             /> Linux</span>
-            <span class="l-term-plat"><UIcon
-              name="i-lucide-monitor"
-              style="width:11px;height:11px"
-            /> macOS</span>
+            <span class="l-term-plat">amd64 · arm64 · armv7</span>
             <span class="l-term-plat"><UIcon
               name="i-lucide-server"
               style="width:11px;height:11px"
-            /> {{ lang === 'fr' ? 'N\'importe quel VPS' : 'Any VPS' }}</span>
+            /> {{ t('term_hosts') }}</span>
           </div>
         </div>
         <div
@@ -138,15 +137,7 @@ onUnmounted(() => {
               <span class="l-term-dot" /><span class="l-term-dot" /><span class="l-term-dot" />
             </div>
             <div class="l-term-tab-title">
-              umbra — zsh — 80×24
-            </div>
-            <div class="l-term-copy-wrap">
-              <UButton
-                variant="copy"
-                @click="copyCmd"
-              >
-                {{ lang === 'fr' ? 'copier la commande' : 'copy install cmd' }}
-              </UButton>
+              raspi-home — bash
             </div>
           </div>
           <div

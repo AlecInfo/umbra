@@ -44,8 +44,8 @@ onUnmounted(() => {
         <NuxtLink to="/#problem">
           {{ t('nav_why') }}
         </NuxtLink>
-        <NuxtLink to="/#terminal">
-          {{ t('nav_terminal') }}
+        <NuxtLink to="/#faq">
+          {{ t('nav_faq') }}
         </NuxtLink>
         <NuxtLink to="/#how">
           {{ t('nav_how') }}
@@ -107,10 +107,10 @@ onUnmounted(() => {
       {{ t('nav_why') }}
     </NuxtLink>
     <NuxtLink
-      to="/#terminal"
+      to="/#faq"
       @click="mobileOpen = false"
     >
-      {{ t('nav_terminal') }}
+      {{ t('nav_faq') }}
     </NuxtLink>
     <NuxtLink
       to="/#how"

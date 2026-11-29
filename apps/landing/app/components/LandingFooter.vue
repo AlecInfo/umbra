@@ -48,34 +48,37 @@ function toggleTheme() {
           <NuxtLink to="/#problem">
             {{ t('nav_why') }}
           </NuxtLink>
-          <NuxtLink to="/#pricing">
-            {{ t('nav_pricing') }}
-          </NuxtLink>
           <NuxtLink to="/#how">
             {{ t('nav_how') }}
           </NuxtLink>
-          <NuxtLink to="/#how">
-            {{ t('footer_changelog') }}
+          <NuxtLink to="/#pricing">
+            {{ t('nav_pricing') }}
           </NuxtLink>
         </div>
         <div class="l-footer-col">
           <div class="l-footer-col-title">
             {{ t('footer_col2') }}
           </div>
-          <NuxtLink to="/">
-            {{ t('footer_docs') }}
-          </NuxtLink>
-          <NuxtLink to="/">
-            {{ t('footer_api') }}
-          </NuxtLink>
+          <a
+            href="https://github.com/AlecInfo/umbra/blob/main/DEPLOYMENT.md"
+            target="_blank"
+            rel="noopener"
+          >{{ t('footer_docs') }}</a>
           <a
             href="https://github.com/AlecInfo/umbra"
             target="_blank"
             rel="noopener"
           >GitHub</a>
-          <NuxtLink to="/">
-            {{ t('footer_agent') }}
-          </NuxtLink>
+          <a
+            href="https://github.com/AlecInfo/umbra/tree/main/agent"
+            target="_blank"
+            rel="noopener"
+          >{{ t('footer_agent') }}</a>
+          <a
+            href="https://github.com/AlecInfo/umbra/tags"
+            target="_blank"
+            rel="noopener"
+          >{{ t('footer_changelog') }}</a>
         </div>
         <div class="l-footer-col">
           <div class="l-footer-col-title">
@@ -108,6 +111,12 @@ function toggleTheme() {
           {{ t('footer_terms') }}
         </NuxtLink>
       </div>
+    </div>
+    <div
+      class="l-footer-mark"
+      aria-hidden="true"
+    >
+      UMBRA<span class="dot">.</span>
     </div>
   </footer>
 </template>

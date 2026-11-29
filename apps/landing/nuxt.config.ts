@@ -6,25 +6,19 @@ export default defineNuxtConfig({
     '@nuxtjs/sitemap'
   ],
 
-  site: {
-    url: 'https://umbravpn.io'
-  },
-
   devtools: {
     enabled: true
   },
 
-  css: ['~/assets/css/main.css'],
-
   app: {
     head: {
-      title: 'UMBRA — Open-source self-hosted VPN client | WireGuard',
+      title: 'UMBRA — Your self-hosted private network | WireGuard + Headscale',
       meta: [
         { name: 'google-site-verification', content: 'UsingBJtmIJfRNwbflBN9xbW0brPx1GuHDIcSroxDl8' },
-        { name: 'description', content: 'Take back control of your network. UMBRA is an open-source self-hosted VPN manager built on WireGuard. Your data only flows through servers you control.' },
+        { name: 'description', content: 'UMBRA links your machines into one private WireGuard network run from your own server. Reach your homelab from anywhere without opening a port. Open-source, free forever.' },
         { name: 'keywords', content: 'umbra, umbra vpn, umbravpn, self-hosted vpn, wireguard manager, open-source vpn, vpn mesh network, headscale, wireguard gui, vpn manager' },
-        { property: 'og:title', content: 'UMBRA — Open-source self-hosted VPN manager' },
-        { property: 'og:description', content: 'Take back control of your network. Self-hosted VPN manager built on WireGuard. Your data only flows through servers you control.' },
+        { property: 'og:title', content: 'UMBRA — Your self-hosted private network' },
+        { property: 'og:description', content: 'Your machines, one private WireGuard network, run from your own server. Open-source, free forever.' },
         { property: 'og:type', content: 'website' },
         { property: 'og:url', content: 'https://umbravpn.io' },
         { property: 'og:site_name', content: 'UMBRA' },
@@ -35,8 +29,8 @@ export default defineNuxtConfig({
         { property: 'og:locale', content: 'en_US' },
         { property: 'og:locale:alternate', content: 'fr_FR' },
         { name: 'twitter:card', content: 'summary_large_image' },
-        { name: 'twitter:title', content: 'UMBRA — Open-source self-hosted VPN manager' },
-        { name: 'twitter:description', content: 'Self-hosted VPN manager built on WireGuard. Your data, your servers.' },
+        { name: 'twitter:title', content: 'UMBRA — Your self-hosted private network' },
+        { name: 'twitter:description', content: 'Your machines, one private network, your server. Free forever.' },
         { name: 'twitter:image', content: 'https://umbravpn.io/og-image.png' },
         { name: 'viewport', content: 'width=device-width, initial-scale=1' },
         { charset: 'utf-8' }
@@ -45,16 +39,9 @@ export default defineNuxtConfig({
         { rel: 'canonical', href: 'https://umbravpn.io' },
         { rel: 'apple-touch-icon', sizes: '180x180', href: '/apple-touch-icon.png' },
         { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
-        { rel: 'icon', type: 'image/png', sizes: '32x32', href: '/favicon-32x32.png' },
-        { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
-        { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' },
-        {
-          rel: 'stylesheet',
-          href: 'https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Syne:wght@700;800&display=swap'
-        }
+        { rel: 'icon', type: 'image/png', sizes: '32x32', href: '/favicon-32x32.png' }
       ],
       script: [
-        { src: 'https://cloud.umami.is/script.js', defer: true, 'data-website-id': '26d4bc75-2dc2-4f7e-9c32-a143420dbaf4' },
         {
           type: 'application/ld+json',
           innerHTML: JSON.stringify({
@@ -85,10 +72,25 @@ export default defineNuxtConfig({
     }
   },
 
+  css: ['~/assets/css/main.css'],
+
+  site: {
+    url: 'https://umbravpn.io'
+  },
+
   colorMode: {
     preference: 'dark',
     fallback: 'dark',
     classSuffix: ''
+  },
+
+  runtimeConfig: {
+    smtpHost: 'mail.infomaniak.com',
+    smtpPort: '587',
+    smtpUser: 'contact@umbravpn.io',
+    smtpPass: process.env.NUXT_SMTP_PASS || '',
+    // Where the waitlist is kept (NUXT_WAITLIST_DIR). Empty = ~/umbra-waitlist.
+    waitlistDir: ''
   },
 
   routeRules: {
@@ -101,18 +103,11 @@ export default defineNuxtConfig({
     '/og-image.png': { headers: { 'cache-control': 'public, max-age=604800' } }
   },
 
-  runtimeConfig: {
-    smtpHost: 'mail.infomaniak.com',
-    smtpPort: '587',
-    smtpUser: 'contact@umbravpn.io',
-    smtpPass: process.env.NUXT_SMTP_PASS || ''
-  },
+  compatibilityDate: '2025-01-15',
 
   nitro: {
     compressPublicAssets: true
   },
-
-  compatibilityDate: '2025-01-15',
 
   eslint: {
     config: {
@@ -121,5 +116,15 @@ export default defineNuxtConfig({
         braceStyle: '1tbs'
       }
     }
+  },
+
+  // JetBrains Mono and Syne are downloaded at build time by @nuxt/fonts (via @nuxt/ui)
+  // and served from this site's /_fonts. There used to be a Google Fonts <link>: every
+  // visitor of a page promising that nothing leaves your server handed their IP to Google.
+  fonts: {
+    families: [
+      { name: 'JetBrains Mono', weights: [400, 500, 600], provider: 'google' },
+      { name: 'Syne', weights: [800], provider: 'google' }
+    ]
   }
 })

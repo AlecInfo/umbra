@@ -34,276 +34,289 @@ function disconnect() {
 </script>
 
 <template>
-  <section class="l-section">
+  <section class="l-showcase">
     <div class="wrap">
-      <div class="l-sh center reveal">
-        <div class="l-sh-eyebrow">
-          {{ t('ss_eyebrow') }}
-        </div>
-        <h2 class="l-sh-title">
-          {{ t('ss_title') }}
-        </h2>
-        <p
-          class="l-sh-sub"
-          style="margin-top:12px"
-        >
-          {{ t('ss_caption') }}
-        </p>
-      </div>
-
-      <!-- ── App window ── -->
-      <div class="dm-window reveal d1">
-        <!-- Title bar -->
-        <div class="dm-titlebar">
-          <div class="dm-wdots">
-            <span class="dm-wdot" /><span class="dm-wdot" /><span class="dm-wdot" />
+      <!-- ── App window: tilted back, it straightens as it scrolls into view ── -->
+      <div class="dm-stage">
+        <div class="dm-window">
+          <!-- Title bar -->
+          <div class="dm-titlebar">
+            <div class="dm-wdots">
+              <span class="dm-wdot" /><span class="dm-wdot" /><span class="dm-wdot" />
+            </div>
+            <span class="dm-wtab">UMBRA — Dashboard</span>
           </div>
-          <span class="dm-wtab">UMBRA — Dashboard</span>
-        </div>
 
-        <!-- Shell -->
-        <div class="dm-shell">
-          <!-- Sidebar -->
-          <aside class="dm-sidebar">
-            <div class="dm-sidebar-logo">
-              <span class="dm-logo-text">UMBRA<span class="dm-logo-dot">.</span></span>
-              <span class="dm-logo-sub">{{ t('dm_vpnmgr') }}</span>
-            </div>
-            <nav class="dm-sidebar-nav">
-              <div class="dm-nav-section">
-                {{ t('dm_nav') }}
+          <!-- Shell -->
+          <div class="dm-shell">
+            <!-- Sidebar -->
+            <aside class="dm-sidebar">
+              <div class="dm-sidebar-logo">
+                <span class="dm-logo-text">UMBRA<span class="dm-logo-dot">.</span></span>
+                <span class="dm-logo-sub">{{ t('dm_vpnmgr') }}</span>
               </div>
-              <div class="dm-nav-item active">
-                <UIcon
-                  name="i-lucide-layout-dashboard"
-                  style="width:14px;height:14px;flex-shrink:0"
-                />
-                <span>{{ t('dm_dashboard') }}</span>
-              </div>
-              <div class="dm-nav-item">
-                <UIcon
-                  name="i-lucide-server"
-                  style="width:14px;height:14px;flex-shrink:0"
-                />
-                <span>{{ t('dm_nodes') }}</span>
-                <span class="dm-nav-badge-n">5</span>
-              </div>
-              <div class="dm-nav-item">
-                <UIcon
-                  name="i-lucide-network"
-                  style="width:14px;height:14px;flex-shrink:0"
-                />
-                <span>{{ t('dm_connections') }}</span>
-              </div>
-              <div class="dm-nav-section">
-                {{ t('dm_compte') }}
-              </div>
-              <div class="dm-nav-item">
-                <UIcon
-                  name="i-lucide-triangle-alert"
-                  style="width:14px;height:14px;flex-shrink:0"
-                />
-                <span>{{ t('dm_alerts') }}</span>
-                <span
-                  v-if="warningCount"
-                  class="dm-nav-badge-w"
-                >{{ warningCount }}</span>
-              </div>
-              <div class="dm-nav-item">
-                <UIcon
-                  name="i-lucide-terminal"
-                  style="width:14px;height:14px;flex-shrink:0"
-                />
-                <span>{{ t('dm_apikeys') }}</span>
-              </div>
-              <div class="dm-nav-item">
-                <UIcon
-                  name="i-lucide-settings"
-                  style="width:14px;height:14px;flex-shrink:0"
-                />
-                <span>{{ t('dm_settings') }}</span>
-              </div>
-            </nav>
-            <div class="dm-sidebar-bottom">
-              <div class="dm-user-pill">
-                <div class="dm-user-avatar">
-                  J
+              <nav class="dm-sidebar-nav">
+                <div class="dm-nav-section">
+                  {{ t('dm_nav') }}
                 </div>
-                <div>
-                  <div class="dm-user-name">
-                    johndoe
-                  </div>
-                  <div class="dm-user-plan">
-                    {{ t('dm_freeplan') }}
-                  </div>
-                </div>
-              </div>
-            </div>
-          </aside>
-
-          <!-- Main content -->
-          <div class="dm-main">
-            <div class="dm-page">
-              <div class="dm-page-header">
-                <div>
-                  <div class="dm-page-title">
-                    {{ t('dm_dashboard') }}
-                  </div>
-                  <div class="dm-page-sub">
-                    {{ onlineCount }}/{{ NODES.length }} {{ t('dm_nodes_online') }}
-                  </div>
-                </div>
-                <button class="dm-btn-add">
+                <div class="dm-nav-item active">
                   <UIcon
-                    name="i-lucide-plus"
-                    style="width:12px;height:12px"
+                    name="i-lucide-layout-dashboard"
+                    style="width:14px;height:14px;flex-shrink:0"
                   />
-                  {{ t('dm_addnode') }}
-                </button>
-              </div>
-
-              <!-- Node table -->
-              <div class="dm-card">
-                <div class="dm-card-header">
-                  <span class="dm-card-title">{{ t('dm_card_nodes') }}</span>
+                  <span>{{ t('dm_dashboard') }}</span>
                 </div>
-                <div
-                  v-for="n in NODES"
-                  :key="n.name"
-                  :class="['dm-node-row',
-                           connName === n.name ? 'r-conn' : '',
-                           n.status === 'warning' ? 'r-warn' : '',
-                           n.status === 'offline' ? 'r-off' : ''
-                  ]"
-                >
-                  <!-- Name + IP -->
-                  <div class="dm-nc">
-                    <div :class="['dm-nicon', `cat-${n.cat}`]">
-                      <UIcon
-                        :name="n.icon"
-                        style="width:15px;height:15px"
-                      />
+                <div class="dm-nav-item">
+                  <UIcon
+                    name="i-lucide-server"
+                    style="width:14px;height:14px;flex-shrink:0"
+                  />
+                  <span>{{ t('dm_nodes') }}</span>
+                  <span class="dm-nav-badge-n">5</span>
+                </div>
+                <div class="dm-nav-item">
+                  <UIcon
+                    name="i-lucide-network"
+                    style="width:14px;height:14px;flex-shrink:0"
+                  />
+                  <span>{{ t('dm_connections') }}</span>
+                </div>
+                <div class="dm-nav-section">
+                  {{ t('dm_compte') }}
+                </div>
+                <div class="dm-nav-item">
+                  <UIcon
+                    name="i-lucide-triangle-alert"
+                    style="width:14px;height:14px;flex-shrink:0"
+                  />
+                  <span>{{ t('dm_alerts') }}</span>
+                  <span
+                    v-if="warningCount"
+                    class="dm-nav-badge-w"
+                  >{{ warningCount }}</span>
+                </div>
+                <div class="dm-nav-item">
+                  <UIcon
+                    name="i-lucide-terminal"
+                    style="width:14px;height:14px;flex-shrink:0"
+                  />
+                  <span>{{ t('dm_apikeys') }}</span>
+                </div>
+                <div class="dm-nav-item">
+                  <UIcon
+                    name="i-lucide-settings"
+                    style="width:14px;height:14px;flex-shrink:0"
+                  />
+                  <span>{{ t('dm_settings') }}</span>
+                </div>
+              </nav>
+              <div class="dm-sidebar-bottom">
+                <div class="dm-user-pill">
+                  <div class="dm-user-avatar">
+                    J
+                  </div>
+                  <div>
+                    <div class="dm-user-name">
+                      johndoe
                     </div>
-                    <div>
-                      <div class="dm-nname">
-                        {{ n.name }}
-                      </div>
-                      <div class="dm-nid">
-                        {{ n.ip }}
-                        <span
-                          v-if="n.status === 'warning'"
-                          class="dm-warn-hint"
-                        >
-                          <UIcon
-                            name="i-lucide-triangle-alert"
-                            style="width:9px;height:9px"
-                          /> CPU {{ n.cpu }}%
-                        </span>
-                      </div>
+                    <div class="dm-user-plan">
+                      {{ t('dm_freeplan') }}
                     </div>
                   </div>
-                  <!-- Location -->
-                  <span class="dm-cell-m">{{ n.loc }}</span>
-                  <!-- Status badge -->
-                  <span>
-                    <span :class="['dm-status-pill', connName === n.name ? 'connected' : n.status]">
-                      {{ connName === n.name ? t('dm_status_connected') : n.status === 'online' ? t('dm_status_online') : n.status === 'warning' ? t('dm_status_warning') : t('dm_status_offline') }}
+                </div>
+              </div>
+            </aside>
+
+            <!-- Main content -->
+            <div class="dm-main">
+              <div class="dm-page">
+                <div class="dm-page-header">
+                  <div>
+                    <div class="dm-page-title">
+                      {{ t('dm_dashboard') }}
+                    </div>
+                    <div class="dm-page-sub">
+                      {{ onlineCount }}/{{ NODES.length }} {{ t('dm_nodes_online') }}
+                    </div>
+                  </div>
+                  <button class="dm-btn-add">
+                    <UIcon
+                      name="i-lucide-plus"
+                      style="width:12px;height:12px"
+                    />
+                    {{ t('dm_addnode') }}
+                  </button>
+                </div>
+
+                <!-- Node table -->
+                <div class="dm-card">
+                  <div class="dm-card-header">
+                    <span class="dm-card-title">{{ t('dm_card_nodes') }}</span>
+                  </div>
+                  <div
+                    v-for="n in NODES"
+                    :key="n.name"
+                    :class="['dm-node-row',
+                             connName === n.name ? 'r-conn' : '',
+                             n.status === 'warning' ? 'r-warn' : '',
+                             n.status === 'offline' ? 'r-off' : ''
+                    ]"
+                  >
+                    <!-- Name + IP -->
+                    <div class="dm-nc">
+                      <div :class="['dm-nicon', `cat-${n.cat}`]">
+                        <UIcon
+                          :name="n.icon"
+                          style="width:15px;height:15px"
+                        />
+                      </div>
+                      <div>
+                        <div class="dm-nname">
+                          {{ n.name }}
+                        </div>
+                        <div class="dm-nid">
+                          {{ n.ip }}
+                          <span
+                            v-if="n.status === 'warning'"
+                            class="dm-warn-hint"
+                          >
+                            <UIcon
+                              name="i-lucide-triangle-alert"
+                              style="width:9px;height:9px"
+                            /> CPU {{ n.cpu }}%
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                    <!-- Location -->
+                    <span class="dm-cell-m">{{ n.loc }}</span>
+                    <!-- Status badge -->
+                    <span>
+                      <span :class="['dm-status-pill', connName === n.name ? 'connected' : n.status]">
+                        {{ connName === n.name ? t('dm_status_connected') : n.status === 'online' ? t('dm_status_online') : n.status === 'warning' ? t('dm_status_warning') : t('dm_status_offline') }}
+                      </span>
                     </span>
-                  </span>
-                  <!-- Latency -->
-                  <span
-                    class="dm-cell-m"
-                    :style="connName === n.name ? 'color:var(--accent)' : ''"
-                  >
-                    {{ n.ms != null ? n.ms + 'ms' : '—' }}
-                  </span>
-                  <!-- CPU -->
-                  <span
-                    class="dm-cell-m"
-                    :style="n.cpu != null && n.cpu > 70 ? 'color:var(--warning)' : n.cpu == null ? 'opacity:.3' : ''"
-                  >
-                    {{ n.cpu != null ? n.cpu + '%' : '—' }}
-                  </span>
-                  <!-- Action -->
-                  <div class="dm-cell-action">
-                    <button
-                      :class="['dm-conn-btn', connName === n.name ? 'cut' : '']"
-                      :disabled="n.status === 'offline'"
-                      @click.stop="connName === n.name ? disconnect() : connect(n)"
+                    <!-- Latency -->
+                    <span
+                      class="dm-cell-m"
+                      :style="connName === n.name ? 'color:var(--accent)' : ''"
                     >
-                      <UIcon
-                        :name="connName === n.name ? 'i-lucide-square' : 'i-lucide-play'"
-                        style="width:8px;height:8px"
-                      />
-                      {{ connName === n.name ? t('dm_cut') : t('dm_connect') }}
-                    </button>
+                      {{ n.ms != null ? n.ms + 'ms' : '—' }}
+                    </span>
+                    <!-- CPU -->
+                    <span
+                      class="dm-cell-m"
+                      :style="n.cpu != null && n.cpu > 70 ? 'color:var(--warning)' : n.cpu == null ? 'opacity:.3' : ''"
+                    >
+                      {{ n.cpu != null ? n.cpu + '%' : '—' }}
+                    </span>
+                    <!-- Action -->
+                    <div class="dm-cell-action">
+                      <button
+                        :class="['dm-conn-btn', connName === n.name ? 'cut' : '']"
+                        :disabled="n.status === 'offline'"
+                        @click.stop="connName === n.name ? disconnect() : connect(n)"
+                      >
+                        <UIcon
+                          :name="connName === n.name ? 'i-lucide-square' : 'i-lucide-play'"
+                          style="width:8px;height:8px"
+                        />
+                        {{ connName === n.name ? t('dm_cut') : t('dm_connect') }}
+                      </button>
+                    </div>
                   </div>
                 </div>
               </div>
-            </div>
 
-            <!-- VPN bar (inside window, at bottom) -->
-            <Transition name="dm-vpn">
-              <div
-                v-if="connNode"
-                class="dm-vpn-bar"
-              >
-                <div class="dm-vpn-dot" />
-                <div class="dm-vpn-info">
-                  <span class="dm-vpn-name">{{ connNode.name }} — {{ connNode.loc }}</span>
-                  <div class="dm-vpn-detail">
-                    {{ connNode.ip }} · WireGuard · umbra0
-                  </div>
-                </div>
-                <div class="dm-vpn-stats">
-                  <div class="dm-vstat">
-                    <div class="dm-vstat-val">
-                      {{ connNode.ms }}ms
-                    </div>
-                    <div class="dm-vstat-lbl">
-                      {{ t('dm_latency') }}
-                    </div>
-                  </div>
-                  <div class="dm-vstat">
-                    <div class="dm-vstat-val">
-                      ↑ 1.2 MB/s
-                    </div>
-                    <div class="dm-vstat-lbl">
-                      {{ t('dm_upload') }}
-                    </div>
-                  </div>
-                  <div class="dm-vstat">
-                    <div class="dm-vstat-val">
-                      ↓ 4.8 MB/s
-                    </div>
-                    <div class="dm-vstat-lbl">
-                      {{ t('dm_download') }}
-                    </div>
-                  </div>
-                </div>
-                <button
-                  class="dm-btn-cut"
-                  @click="disconnect"
+              <!-- VPN bar (inside window, at bottom) -->
+              <Transition name="dm-vpn">
+                <div
+                  v-if="connNode"
+                  class="dm-vpn-bar"
                 >
-                  {{ t('dm_disconnect') }}
-                </button>
-              </div>
-            </Transition>
+                  <div class="dm-vpn-dot" />
+                  <div class="dm-vpn-info">
+                    <span class="dm-vpn-name">{{ connNode.name }} — {{ connNode.loc }}</span>
+                    <div class="dm-vpn-detail">
+                      {{ connNode.ip }} · WireGuard · umbra0
+                    </div>
+                  </div>
+                  <div class="dm-vpn-stats">
+                    <div class="dm-vstat">
+                      <div class="dm-vstat-val">
+                        {{ connNode.ms }}ms
+                      </div>
+                      <div class="dm-vstat-lbl">
+                        {{ t('dm_latency') }}
+                      </div>
+                    </div>
+                    <div class="dm-vstat">
+                      <div class="dm-vstat-val">
+                        ↑ 1.2 MB/s
+                      </div>
+                      <div class="dm-vstat-lbl">
+                        {{ t('dm_upload') }}
+                      </div>
+                    </div>
+                    <div class="dm-vstat">
+                      <div class="dm-vstat-val">
+                        ↓ 4.8 MB/s
+                      </div>
+                      <div class="dm-vstat-lbl">
+                        {{ t('dm_download') }}
+                      </div>
+                    </div>
+                  </div>
+                  <button
+                    class="dm-btn-cut"
+                    @click="disconnect"
+                  >
+                    {{ t('dm_disconnect') }}
+                  </button>
+                </div>
+              </Transition>
+            </div>
           </div>
         </div>
       </div>
+      <p class="dm-caption">
+        {{ t('ss_caption') }}
+      </p>
     </div>
   </section>
 </template>
 
 <style scoped>
 /* ── Window chrome ─────────────────────────────────────────────── */
+/* Depth comes from perspective and a long soft shadow, not from a glow. Where the
+   browser has scroll-driven animations, the window starts tilted back and lies flat
+   by the time it is well in view; elsewhere (and under reduced motion) it is just flat. */
+.dm-stage { perspective: 1800px; }
 .dm-window {
-  margin-top: 48px;
   border: 1px solid var(--border2);
-  border-radius: 10px;
+  border-radius: 6px;
   overflow: hidden;
-  box-shadow: 0 40px 100px rgba(0,0,0,.5);
+  background: var(--bg);
+  box-shadow: 0 1px 0 rgba(255,255,255,.04) inset, 0 50px 120px -30px rgba(0,0,0,.75), 0 24px 48px -24px rgba(0,0,0,.6);
+  transform-origin: 50% 0;
+}
+html.light .dm-window { box-shadow: 0 50px 120px -40px rgba(17,17,20,.28), 0 24px 48px -24px rgba(17,17,20,.18); }
+@keyframes dm-settle {
+  from { transform: rotateX(18deg) scale(.92); opacity: .6; }
+  to   { transform: none; opacity: 1; }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .dm-window {
+      animation: dm-settle linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 45%;
+    }
+  }
+}
+.dm-caption {
+  margin-top: 20px; text-align: center;
+  font-family: var(--font-mono); font-size: 11px; color: var(--muted);
 }
 
 .dm-titlebar {
@@ -315,7 +328,7 @@ function disconnect() {
   border-bottom: 1px solid var(--border);
 }
 
-.dm-wdots { display: flex; gap: 5px; }
+.dm-wdots { display: none; }
 .dm-wdot { width: 10px; height: 10px; border-radius: 50%; }
 .dm-wdot:nth-child(1) { background: #ff5f57; }
 .dm-wdot:nth-child(2) { background: #febc2e; }
@@ -638,7 +651,6 @@ function disconnect() {
 .dm-vpn-enter-from, .dm-vpn-leave-to { opacity: 0; transform: translateY(8px); }
 
 /* ── Light mode ────────────────────────────────────────────────── */
-html.light .dm-window { box-shadow: 0 24px 64px rgba(0,0,0,.1); }
 
 /* ── Responsive ────────────────────────────────────────────────── */
 @media (max-width: 860px) {
@@ -647,7 +659,6 @@ html.light .dm-window { box-shadow: 0 24px 64px rgba(0,0,0,.1); }
   .dm-cell-m, .dm-status-pill, span:has(> .dm-status-pill) { display: none; }
 }
 @media (max-width: 500px) {
-  .dm-window { margin-top: 32px; }
   .dm-vpn-stats { display: none; }
   .dm-vpn-bar { gap: 10px; }
   .dm-page { padding: 16px; }

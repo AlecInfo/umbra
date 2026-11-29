@@ -1,7 +1,10 @@
 <script setup lang="ts">
-// Hero globe: the dashboard's dotted world map (apps/web WorldDots) wrapped on a sphere.
-// Land comes from a committed Natural Earth bitmap (utils/land-mask.ts), so nothing is
-// fetched at runtime. Plain 2D canvas, no WebGL; colors follow the theme tokens.
+// Hero backdrop: the dashboard's dotted world map (apps/web WorldDots) wrapped on a
+// sphere. It is decoration, so it stays quiet: muted dots, faint links, no pulses, a
+// spin slow enough not to pull the eye. One moment of motion: on load the links draw
+// themselves one after the other, then the globe goes back to being scenery.
+// Land comes from a committed Natural Earth bitmap (utils/land-mask.ts), nothing is
+// fetched at runtime. Plain 2D canvas.
 import { LAND_B64, LAND_H, LAND_W } from '~/utils/land-mask'
 
 type V3 = [number, number, number]
@@ -24,9 +27,16 @@ const TILT = -0.4 // look from ~23° N, so Europe sits inside the disc rather th
 const COS_T = Math.cos(TILT)
 const SIN_T = Math.sin(TILT)
 const START = 0.2 // longitude facing the viewer at load: Geneva
-const SPEED = 0.06 // rad/s
-const FRAME_MS = 33
-const DOT_STEP = 1.6 // degrees between dots, same density on every latitude
+const SPEED = 0.03 // rad/s: about one turn every 3.5 minutes
+const FRAME_MS = 50 // 20 fps is plenty at this speed…
+const INTRO_FRAME_MS = 16 // …but not for the links drawing in
+const INTRO_DELAY = 0.9 // s before the first link starts
+const INTRO_STAGGER = 0.16 // s between links
+const INTRO_DRAW = 1.1 // s for one link to draw
+const INTRO_END = INTRO_DELAY + INTRO_STAGGER * 10 + INTRO_DRAW
+const DOT_STEP = 1.1 // degrees between dots, same density on every latitude
+const RADIUS = 0.43 // of the canvas side
+const SHADES = 6 // land dots are batched into this many alpha levels, one fill each
 const ARC_STEPS = 64
 
 // ── Geometry, computed once ────────────────────────────────────────
@@ -60,7 +70,7 @@ for (let lat = -84; lat <= 84; lat += DOT_STEP) {
   for (let k = 0; k < n; k++) {
     const lng = -180 + k * 360 / n
     if (isLand(lat, lng)) LAND_DOTS.push(to3D(lat, lng))
-    else if ((k + Math.round(lat / DOT_STEP)) % 4 === 0) SEA_DOTS.push(to3D(lat, lng))
+    else if ((k + Math.round(lat / DOT_STEP)) % 6 === 0) SEA_DOTS.push(to3D(lat, lng))
   }
 }
 
@@ -73,8 +83,8 @@ const ARCS_3D: V3[][] = ARC_PAIRS.map(([i, j]) => Array.from({ length: ARC_STEPS
   return [p[0] * lift, p[1] * lift, p[2] * lift] as V3
 }))
 
-function toView(w: V3, rot: number): V3 {
-  const c = Math.cos(rot), s = Math.sin(rot)
+function toView(w: V3, r: number): V3 {
+  const c = Math.cos(r), s = Math.sin(r)
   const x = w[0] * c - w[2] * s
   const z1 = w[0] * s + w[2] * c
   return [x, w[1] * COS_T + z1 * SIN_T, -w[1] * SIN_T + z1 * COS_T]
@@ -84,14 +94,19 @@ function toView(w: V3, rot: number): V3 {
 const shade = (v: V3) => Math.max(0, Math.min(1, -0.45 * v[0] + 0.35 * v[1] + 0.82 * v[2]))
 
 // ── Theme colors, re-read when the theme class changes ─────────────
-const colors = { text: '', muted: '', accent: '', accent2: '', border2: '' }
+const colors = { text: '', accent: '', accent2: '' }
 function readColors() {
   const cs = getComputedStyle(document.documentElement)
   for (const k of Object.keys(colors) as (keyof typeof colors)[]) colors[k] = cs.getPropertyValue(`--${k}`).trim()
 }
 
 // ── Drawing ────────────────────────────────────────────────────────
-function draw(time: number) {
+const easeOut = (x: number) => 1 - Math.pow(1 - x, 3)
+// How much of link `a` is drawn, `t` seconds after mount.
+const linkProgress = (a: number, t: number) =>
+  easeOut(Math.max(0, Math.min(1, (t - INTRO_DELAY - a * INTRO_STAGGER) / INTRO_DRAW)))
+
+function draw(rot: number, t = INTRO_END) {
   const canvas = canvasRef.value
   if (!canvas || !canvas.clientWidth) return
   const dpr = Math.min(2, window.devicePixelRatio || 1)
@@ -104,47 +119,51 @@ function draw(time: number) {
   if (!ctx) return
 
   const u = S / 460 // drawing unit: sizes below were tuned on a 460 px globe
-  const R = S * 0.43
+  const R = S * RADIUS
   const c = S / 2
-  const rot = START + time * SPEED
   const px = (v: V3) => c + v[0] * R
   const py = (v: V3) => c - v[1] * R
 
   ctx.clearRect(0, 0, S, S)
-  ctx.globalAlpha = 1
-  ctx.strokeStyle = colors.border2
-  ctx.lineWidth = u
-  ctx.beginPath()
-  ctx.arc(c, c, R, 0, Math.PI * 2)
-  ctx.stroke()
 
-  ctx.fillStyle = colors.muted
+  // A few sea dots, only to give the sphere its outline.
+  const sea = new Path2D()
   for (const w of SEA_DOTS) {
     const v = toView(w, rot)
     if (v[2] < 0) continue
-    ctx.globalAlpha = 0.04 + 0.18 * v[2]
-    ctx.fillRect(px(v) - 0.6 * u, py(v) - 0.6 * u, 1.2 * u, 1.2 * u)
+    sea.rect(px(v) - 0.5 * u, py(v) - 0.5 * u, u, u)
   }
-
   ctx.fillStyle = colors.text
+  ctx.globalAlpha = 0.06
+  ctx.fill(sea)
+
+  // Land, one path per alpha level.
+  const paths = Array.from({ length: SHADES }, () => new Path2D())
   for (const w of LAND_DOTS) {
     const v = toView(w, rot)
     if (v[2] < 0) continue
-    ctx.globalAlpha = 0.18 + 0.72 * shade(v)
-    ctx.beginPath()
-    ctx.arc(px(v), py(v), (0.75 + 0.75 * v[2]) * u, 0, Math.PI * 2)
-    ctx.fill()
+    const x = px(v), y = py(v), r = (0.5 + 0.5 * v[2]) * u
+    const p = paths[Math.min(SHADES - 1, Math.floor(shade(v) * SHADES))]!
+    p.moveTo(x + r, y)
+    p.arc(x, y, r, 0, Math.PI * 2)
   }
+  paths.forEach((p, i) => {
+    ctx.globalAlpha = 0.08 + 0.42 * (i + 0.5) / SHADES
+    ctx.fill(p)
+  })
 
-  // Links, each with one packet travelling along it.
+  // Links: faint once drawn; while drawing in, a brighter head leads each one.
+  ctx.lineWidth = u
   ARCS_3D.forEach((pts, a) => {
-    const V = pts.map(p => toView(p, rot))
-    ctx.globalAlpha = 0.55
+    const p = linkProgress(a, t)
+    if (p <= 0) return
+    const last = Math.max(1, Math.round(p * (pts.length - 1)))
     ctx.strokeStyle = colors.accent2
-    ctx.lineWidth = u
+    ctx.globalAlpha = 0.3
     ctx.beginPath()
     let pen = false
-    for (const v of V) {
+    for (let k = 0; k <= last; k++) {
+      const v = toView(pts[k]!, rot)
       if (v[2] < 0) {
         pen = false
         continue
@@ -154,61 +173,65 @@ function draw(time: number) {
       pen = true
     }
     ctx.stroke()
-
-    const v = V[Math.floor(((time * 0.28 + a * 0.37) % 1) * (ARC_STEPS - 1))]!
-    if (v[2] >= 0) {
-      ctx.globalAlpha = 1
+    const head = toView(pts[last]!, rot)
+    if (p < 1 && head[2] >= 0) {
       ctx.fillStyle = colors.accent2
+      ctx.globalAlpha = 0.9
       ctx.beginPath()
-      ctx.arc(px(v), py(v), 2.2 * u, 0, Math.PI * 2)
+      ctx.arc(px(head), py(head), 2.2 * u, 0, Math.PI * 2)
       ctx.fill()
     }
   })
 
-  // Nodes, with a ring that pulses outwards.
+  // Nodes light up as the first link reaches them.
+  ctx.fillStyle = colors.accent
   NODES_3D.forEach((n, i) => {
     const v = toView(n, rot)
     if (v[2] < 0.02) return
-    const phase = (time / 2.4 + i * 0.25) % 1
-    ctx.globalAlpha = (1 - phase) * 0.6
-    ctx.strokeStyle = colors.accent
-    ctx.lineWidth = u
+    const firstLink = ARC_PAIRS.findIndex(([a, b]) => a === i || b === i)
+    const on = linkProgress(Math.max(0, firstLink), t)
+    if (on <= 0) return
+    ctx.globalAlpha = 0.7 * on
     ctx.beginPath()
-    ctx.arc(px(v), py(v), (3 + phase * 11) * u, 0, Math.PI * 2)
-    ctx.stroke()
-    ctx.globalAlpha = 1
-    ctx.fillStyle = colors.accent
-    ctx.beginPath()
-    ctx.arc(px(v), py(v), 3 * u, 0, Math.PI * 2)
+    ctx.arc(px(v), py(v), 2 * u, 0, Math.PI * 2)
     ctx.fill()
   })
   ctx.globalAlpha = 1
 }
 
-// ── Loop: runs only while visible and motion is allowed ────────────
+// ── Loop: only while on screen, never under reduced motion ─────────
 let raf = 0
-let last = 0
+let lastDraw = 0
+let t0 = 0
 let visible = true
 let reduce: MediaQueryList | undefined
 let themeObs: MutationObserver | undefined
 let viewObs: IntersectionObserver | undefined
 
+const rotAt = (t: number) => START + (t - t0) / 1000 * SPEED
+
+const since = (t: number) => (t - t0) / 1000
+
 function loop(t: number) {
   raf = 0
-  if (t - last >= FRAME_MS) {
-    last = t
-    draw(t / 1000)
+  const intro = since(t) < INTRO_END
+  if (t - lastDraw >= (intro ? INTRO_FRAME_MS : FRAME_MS)) {
+    lastDraw = t
+    draw(rotAt(t), since(t))
   }
   schedule()
 }
 function schedule() {
   if (!raf && visible && !reduce?.matches) raf = requestAnimationFrame(loop)
 }
+// Reduced motion: no spin and no intro, the links are simply there.
 function still() {
-  draw(last / 1000)
+  const t = lastDraw || t0
+  draw(rotAt(t), reduce?.matches ? INTRO_END : since(t))
 }
 
 onMounted(() => {
+  t0 = performance.now()
   readColors()
   reduce = window.matchMedia('(prefers-reduced-motion: reduce)')
   reduce.addEventListener('change', schedule)
@@ -237,11 +260,13 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="l-globe-wrap">
+  <div
+    class="l-globe-wrap"
+    aria-hidden="true"
+  >
     <canvas
       ref="canvasRef"
       class="l-globe-canvas"
-      aria-hidden="true"
     />
   </div>
 </template>
