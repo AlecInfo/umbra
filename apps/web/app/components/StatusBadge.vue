@@ -19,7 +19,7 @@ const { t } = useT()
   gap: 5px;
   font-size: 10px;
   padding: 3px 8px;
-  border-radius: 4px;
+  border-radius: var(--r);
   font-weight: 500;
 }
 

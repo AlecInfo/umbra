@@ -13,7 +13,7 @@ const showConnectModal = computed(() => store.connectCommands !== null)
 // The figures on screen stay as last fetched; say since when.
 const unreachableAt = computed(() => store.unreachableSince === null
   ? null
-  : new Date(store.unreachableSince).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }))
+  : new Date(store.unreachableSince).toLocaleTimeString(t('date_locale'), { hour: '2-digit', minute: '2-digit' }))
 
 const displayName = computed(() => auth.user?.name?.trim() || auth.user?.email?.split('@')[0] || t('side_account_label'))
 const avatarInitial = computed(() => displayName.value.charAt(0).toUpperCase())

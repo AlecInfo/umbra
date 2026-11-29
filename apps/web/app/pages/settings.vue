@@ -120,7 +120,6 @@ async function savePassword() {
 }
 
 // Upgrade modal
-const showUpgrade = ref(false)
 
 // Sessions (real API)
 interface ApiSession {
@@ -898,7 +897,6 @@ async function copyTemp() {
         <div id="compte" class="card">
           <div class="card-header">
             <div class="card-title">{{ t('settings_account_title') }}</div>
-            <span class="plan-badge">{{ t('settings_plan_free') }}</span>
           </div>
           <div class="card-body">
             <SettingRow :label="t('settings_account_name')" :sub="auth.user?.name || t('common_dash')">
@@ -909,9 +907,6 @@ async function copyTemp() {
             </SettingRow>
             <SettingRow :label="t('settings_account_password')" :sub="t('settings_account_password_sub')">
               <button class="btn-ghost-sm" @click="showEditPwd = true">{{ t('common_edit') }}</button>
-            </SettingRow>
-            <SettingRow :label="t('settings_account_plan')" :sub="t('settings_account_plan_sub')">
-              <button class="btn-accent-sm" @click="showUpgrade = true">{{ t('settings_account_view_plans') }}</button>
             </SettingRow>
           </div>
         </div>
@@ -1125,7 +1120,6 @@ async function copyTemp() {
                   <div class="member-info">
                     <div class="member-name">
                       {{ o.name }}
-                      <span class="org-chip">{{ o.plan }}</span>
                     </div>
                     <div class="member-email">
                       {{ pluralCount('settings_team_members', o.members.length) }} · {{ pluralCount('inst_nodes', o.nodeCount) }}
@@ -1284,108 +1278,6 @@ async function copyTemp() {
     </div>
   </div>
 
-  <!-- Upgrade modal -->
-  <div v-if="showUpgrade" class="modal-overlay" @click.self="showUpgrade = false">
-    <div class="modal upgrade-modal">
-      <div class="modal-header">
-        <div>
-          <div class="modal-title">{{ t('modal_upgrade_title') }}</div>
-          <div class="modal-sub">{{ t('modal_upgrade_sub') }}</div>
-        </div>
-        <button class="close-btn" @click="showUpgrade = false"><UIcon name="i-lucide-x" style="width:12px;height:12px" /></button>
-      </div>
-      <div class="modal-body up-body">
-        <div class="upgrade-plans">
-
-          <!-- Free (current) -->
-          <div class="upgrade-plan">
-            <div class="up-top">
-              <span class="up-label">{{ t('plan_current') }}</span>
-              <div class="up-name">{{ t('plan_free_name') }}</div>
-              <div class="up-price">{{ t('plan_free_price') }}</div>
-              <div class="up-period">{{ t('plan_free_period') }}</div>
-            </div>
-            <ul class="up-features">
-              <li>{{ t('plan_free_f1') }}</li>
-              <li>{{ t('plan_free_f2') }}</li>
-              <li>{{ t('plan_free_f3') }}</li>
-              <li>{{ t('plan_free_f4') }}</li>
-              <li>{{ t('plan_free_f5') }}</li>
-              <li>{{ t('plan_free_f6') }}</li>
-            </ul>
-            <div class="up-cta">
-              <span class="up-current-chip">{{ t('plan_current') }}</span>
-            </div>
-          </div>
-
-          <!-- Pro -->
-          <div class="upgrade-plan up-pro">
-            <div class="up-top">
-              <span class="up-label up-label-pro">{{ t('plan_pro_label') }}</span>
-              <div class="up-name">{{ t('plan_pro_name') }}</div>
-              <div class="up-price">{{ t('plan_pro_price') }}<span class="up-period-inline">{{ t('plan_pro_per') }}</span></div>
-              <div class="up-period">{{ t('plan_pro_period') }}</div>
-            </div>
-            <ul class="up-features">
-              <li>{{ t('plan_pro_f1') }}</li>
-              <li>{{ t('plan_pro_f2') }}</li>
-              <li>{{ t('plan_pro_f3') }}</li>
-              <li>{{ t('plan_pro_f4') }}</li>
-              <li>{{ t('plan_pro_f5') }}</li>
-              <li>{{ t('plan_pro_f6') }}</li>
-            </ul>
-            <div class="up-cta">
-              <button class="btn-accent-sm up-cta-btn" @click="showUpgrade = false">{{ t('plan_pro_cta') }}</button>
-            </div>
-          </div>
-
-          <!-- Lifetime -->
-          <div class="upgrade-plan up-lifetime-col">
-            <div class="up-top">
-              <span class="up-label up-label-lifetime">{{ t('plan_lifetime_label') }}</span>
-              <div class="up-name">{{ t('plan_lifetime_name') }}</div>
-              <div class="up-price up-price-lifetime">{{ t('plan_lifetime_price') }}</div>
-              <div class="up-period">{{ t('plan_lifetime_period') }}</div>
-            </div>
-            <ul class="up-features">
-              <li>{{ t('plan_pro_f1') }}</li>
-              <li>{{ t('plan_pro_f2') }}</li>
-              <li>{{ t('plan_pro_f3') }}</li>
-              <li>{{ t('plan_pro_f4') }}</li>
-              <li>{{ t('plan_pro_f5') }}</li>
-              <li>{{ t('plan_pro_f6') }}</li>
-            </ul>
-            <div class="up-cta">
-              <button class="up-cta-btn up-cta-lifetime" @click="showUpgrade = false">{{ t('plan_lifetime_cta') }}</button>
-            </div>
-          </div>
-
-        </div>
-
-        <!-- Business — full-width contact banner -->
-        <div class="upgrade-lifetime">
-          <div class="up-lifetime-left">
-            <span class="up-label up-label-biz">{{ t('plan_biz_label') }}</span>
-            <div class="up-name">{{ t('plan_biz_name') }}</div>
-            <div class="up-lifetime-sub">{{ t('plan_biz_sub') }}</div>
-          </div>
-          <ul class="up-lifetime-feats">
-            <li>{{ t('plan_biz_f1') }}</li>
-            <li>{{ t('plan_biz_f2') }}</li>
-            <li>{{ t('plan_biz_f3') }}</li>
-            <li>{{ t('plan_biz_f4') }}</li>
-            <li>{{ t('plan_biz_f5') }}</li>
-          </ul>
-          <div class="up-lifetime-right">
-            <div class="up-price-contact" style="font-size:17px;margin-bottom:4px">{{ t('plan_biz_price') }}</div>
-            <div class="up-lifetime-once">{{ t('plan_biz_period') }}</div>
-            <button class="up-cta-btn up-cta-biz" @click="showUpgrade = false">{{ t('plan_biz_cta') }}</button>
-          </div>
-        </div>
-
-      </div>
-    </div>
-  </div>
 
   <!-- Sessions modal -->
   <div v-if="showSessions" class="modal-overlay" @click.self="showSessions = false">
@@ -1710,164 +1602,33 @@ async function copyTemp() {
 .twofa-step { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 14px; }
 .twofa-step-num {
   width: 18px; height: 18px; border-radius: 50%; background: var(--surface2); border: 1px solid var(--border2);
-  font-size: 10px; font-weight: 700; color: var(--accent); display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  font-size: 10px; font-weight: 700; color: var(--text); display: flex; align-items: center; justify-content: center; flex-shrink: 0;
 }
 .twofa-step-text { font-size: 11px; color: var(--muted); line-height: 1.5; padding-top: 1px; }
-.twofa-qr { display: flex; align-items: center; gap: 16px; margin: 0 0 18px; padding: 14px; background: var(--surface2); border-radius: 8px; border: 1px solid var(--border); }
+.twofa-qr { display: flex; align-items: center; gap: 16px; margin: 0 0 18px; padding: 14px; background: var(--surface2); border-radius: var(--r); border: 1px solid var(--border); }
 .twofa-secret { display: flex; flex-direction: column; gap: 4px; }
 .twofa-input { text-align: center; letter-spacing: .25em; font-size: 18px; margin-top: 8px; }
 
 /* ── Upgrade modal — 3 columns ── */
-.upgrade-modal { width: 640px !important; max-width: 94vw !important; }
-.up-body { padding-top: 16px !important; }
 
-.upgrade-plans {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
-  align-items: stretch;
-}
 
-.upgrade-plan {
-  background: var(--surface2);
-  border: 1px solid var(--border2);
-  border-radius: 10px;
-  padding: 16px 14px 14px;
-  display: flex;
-  flex-direction: column;
-  gap: 0;
-}
-.up-pro      { border-color: color-mix(in srgb, var(--accent)  35%, transparent); background: color-mix(in srgb, var(--accent)  4%, var(--surface2)); }
-.up-business { border-color: color-mix(in srgb, var(--accent2) 30%, transparent); background: color-mix(in srgb, var(--accent2) 3%, var(--surface2)); }
 
 /* Top section */
-.up-top { margin-bottom: 14px; }
-.up-label {
-  display: inline-block;
-  font-size: 10px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
-  color: var(--muted); margin-bottom: 8px;
-}
-.up-label-pro  { color: var(--accent); }
-.up-label-biz  { color: var(--accent2); }
-.up-name {
-  font-family: var(--font-disp); font-size: 17px; font-weight: 700;
-  color: var(--text); margin-bottom: 6px;
-}
-.up-price {
-  font-family: var(--font-disp); font-size: 20px; font-weight: 700;
-  color: var(--accent); line-height: 1;
-}
-.up-pro      .up-price { color: var(--accent); }
-.up-business .up-price { color: var(--accent2); }
-.upgrade-plan:not(.up-pro):not(.up-business) .up-price { color: var(--muted); font-size: 16px; }
-.up-period-inline { font-family: var(--font-mono); font-size: 10px; font-weight: 400; color: var(--muted); margin-left: 2px; }
-.up-period { font-size: 10px; color: var(--muted); margin-top: 3px; }
 
 /* Feature list */
-.up-features {
-  list-style: none; padding: 0; margin: 0;
-  display: flex; flex-direction: column; gap: 6px;
-  flex: 1;
-}
-.up-features li {
-  font-size: 11px; color: var(--muted);
-  padding-left: 14px; position: relative; line-height: 1.4;
-}
-.up-features li::before {
-  content: '✓'; position: absolute; left: 0;
-  font-size: 10px; color: var(--muted);
-}
-.up-pro      .up-features li::before { color: var(--accent); }
-.up-business .up-features li::before { color: var(--accent2); }
 
 /* CTA */
-.up-cta { margin-top: 16px; }
-.up-cta-btn {
-  display: block; width: 100%; text-align: center;
-  padding: 7px 10px; border-radius: var(--r);
-  font-family: var(--font-mono); font-size: 10px; font-weight: 600;
-  cursor: pointer; transition: filter .15s; border: none;
-  background: var(--accent); color: var(--bg);
-}
-.up-cta-btn:hover { filter: brightness(1.08); }
-.up-cta-biz {
-  background: transparent;
-  border: 1px solid color-mix(in srgb, var(--accent2) 40%, transparent);
-  color: var(--accent2);
-}
-.up-cta-biz:hover { background: color-mix(in srgb, var(--accent2) 8%, transparent); filter: none; }
-.up-current-chip {
-  display: block; width: 100%; text-align: center;
-  font-size: 10px; color: var(--muted); padding: 6px;
-  border: 1px solid var(--border2); border-radius: var(--r);
-}
 
 /* Business — contact pricing */
-.up-price-contact {
-  font-family: var(--font-disp); font-size: 15px; font-weight: 600;
-  color: var(--accent2); margin-top: 4px; margin-bottom: 3px;
-}
 
 /* Lifetime column */
-.up-lifetime-col { border-color: color-mix(in srgb, #ffb74f 30%, transparent); background: color-mix(in srgb, #ffb74f 4%, var(--surface2)); }
-.up-price-lifetime { color: #ffb74f !important; }
-.up-lifetime-col .up-features li::before { color: #ffb74f; }
-.up-cta-lifetime {
-  background: #ffb74f; color: #1a1000; border: none;
-}
-.up-cta-lifetime:hover { filter: brightness(1.1); }
 
 /* Business — full-width contact banner */
-.upgrade-lifetime {
-  display: grid;
-  grid-template-columns: 1fr auto auto;
-  align-items: center;
-  gap: 20px;
-  margin-top: 10px;
-  padding: 16px 18px;
-  background: color-mix(in srgb, var(--accent2) 4%, var(--surface2));
-  border: 1px solid color-mix(in srgb, var(--accent2) 30%, transparent);
-  border-radius: 10px;
-}
-.up-label-lifetime { color: #ffb74f; }
-.up-lifetime-left .up-name { margin-bottom: 4px; }
-.up-lifetime-sub {
-  font-size: 11px; color: var(--muted); line-height: 1.4; margin-top: 2px;
-}
-.up-lifetime-feats {
-  list-style: none; padding: 0; margin: 0;
-  display: flex; flex-direction: column; gap: 5px;
-}
-.up-lifetime-feats li {
-  font-size: 10px; color: var(--muted);
-  padding-left: 13px; position: relative;
-}
-.up-lifetime-feats li::before {
-  content: '✓'; position: absolute; left: 0;
-  font-size: 10px; color: var(--accent2);
-}
-.up-lifetime-right {
-  display: flex; flex-direction: column; align-items: center; gap: 4px;
-  min-width: 110px;
-}
-.up-lifetime-price {
-  font-family: var(--font-disp); font-size: 22px; font-weight: 700;
-  color: #ffb74f; line-height: 1;
-}
-.up-lifetime-once {
-  font-size: 10px; color: var(--muted); letter-spacing: .04em;
-  text-transform: uppercase; margin-bottom: 6px;
-}
-.up-cta-lifetime {
-  background: #ffb74f; color: #1a1000;
-  border: none;
-}
-.up-cta-lifetime:hover { filter: brightness(1.1); }
 
 /* Sessions */
 .session-row { display: flex; align-items: flex-start; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); }
 .session-row:last-child { border-bottom: none; }
-.session-icon { width: 28px; height: 28px; border-radius: 7px; background: var(--surface2); display: flex; align-items: center; justify-content: center; color: var(--muted); flex-shrink: 0; }
+.session-icon { width: 28px; height: 28px; border-radius: var(--r); background: var(--surface2); display: flex; align-items: center; justify-content: center; color: var(--muted); flex-shrink: 0; }
 .session-info { flex: 1; min-width: 0; }
 .session-device { font-size: 12px; color: var(--text); font-weight: 600; display: flex; align-items: center; gap: 6px; }
 .session-meta { font-size: 10px; color: var(--muted); margin-top: 2px; }

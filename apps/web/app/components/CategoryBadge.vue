@@ -28,7 +28,7 @@ const labels: Record<NodeCategory, string> = {
   gap: 5px;
   font-size: 10px;
   padding: 2px 8px;
-  border-radius: 4px;
+  border-radius: var(--r);
   font-weight: 500;
 }
 

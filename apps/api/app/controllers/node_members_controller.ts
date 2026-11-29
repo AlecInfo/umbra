@@ -80,7 +80,7 @@ export default class NodeMembersController {
     if (payload.orgId) {
       // You cannot lend a node to a team you are not part of.
       if (!(await resolveOrgRole(user.id, payload.orgId))) {
-        return response.forbidden({ message: "Vous n'appartenez pas à cette organisation" })
+        return response.forbidden({ message: "Tu n'appartiens pas à cette organisation" })
       }
       const org = await Organization.query()
         .where('id', payload.orgId)

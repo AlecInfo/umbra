@@ -177,33 +177,33 @@ function onConnect() {
   else store.setConnected(node.value.id)
 }
 
-// Metric colors
+// Metric colors: neutral while normal, colour only past a threshold — colour is a signal.
 const cpuColor = computed(() => {
   const v = node.value?.cpu ?? 0
   if (v > 90) return 'var(--offline)'
   if (v > 70) return 'var(--warning)'
-  return 'var(--accent)'
+  return 'var(--muted)'
 })
 const ramColor = computed(() => {
   const v = node.value?.ram ?? 0
   if (v > 90) return 'var(--offline)'
   if (v > 75) return 'var(--warning)'
-  return 'var(--accent2)'
+  return 'var(--muted)'
 })
 const diskColor = computed(() => {
   const v = node.value?.disk ?? 0
   if (v > 90) return 'var(--offline)'
   if (v > 80) return 'var(--warning)'
-  return 'var(--accent)'
+  return 'var(--muted)'
 })
 const tempColor = computed(() => {
   const t = node.value?.temp ?? 0
   if (t > 75) return 'var(--offline)'
   if (t > 60) return 'var(--warning)'
-  if (t < 40) return 'var(--pending)'
-  return 'var(--accent)'
+  return 'var(--muted)'
 })
-const tempStyle = computed(() => ({ color: tempColor.value }))
+// The value itself turns orange/red only when the bar does.
+const tempStyle = computed(() => ((node.value?.temp ?? 0) > 60 ? { color: tempColor.value } : {}))
 
 const ramTotalGb = computed(() => node.value?.ramTotalGb ?? null)
 const ramUsed    = computed(() => {
@@ -1059,14 +1059,14 @@ async function doTransfer() {
               </div>
               <div class="metric-box">
                 <div class="metric-lbl">{{ t('nd_metric_latency_vpn') }}</div>
-                <div class="metric-val accent">{{ node.latency ?? t('common_dash') }}<span class="metric-unit">ms</span></div>
-                <div class="metric-bar"><div class="metric-fill fill-green" :style="`width:${Math.min((node.latency ?? 0) / 2, 100)}%`" /></div>
+                <div class="metric-val">{{ node.latency ?? t('common_dash') }}<span class="metric-unit">ms</span></div>
+                <div class="metric-bar"><div class="metric-fill fill-neutral" :style="`width:${Math.min((node.latency ?? 0) / 2, 100)}%`" /></div>
                 <div class="metric-sub">{{ t('nd_metric_ping') }}</div>
               </div>
               <div class="metric-box">
                 <div class="metric-lbl">{{ t('nd_metric_uptime') }}</div>
                 <div class="metric-val uptime-val">{{ uptimeDisplay }}</div>
-                <div class="metric-bar"><div class="metric-fill fill-green" style="width:100%" /></div>
+                <div class="metric-bar"><div class="metric-fill fill-neutral" style="width:100%" /></div>
                 <div class="metric-sub">{{ t('nd_metric_uptime_since', { date: uptimeSince }) }}</div>
               </div>
             </div>
@@ -1619,7 +1619,7 @@ async function doTransfer() {
   background: var(--surface); border: 1px solid var(--border2); border-radius: var(--r);
   box-shadow: 0 8px 24px rgba(0,0,0,.35);
 }
-.loc-suggest-opt { display: flex; justify-content: space-between; gap: 10px; padding: 7px 8px; border-radius: 4px; font-size: 11px; cursor: pointer; }
+.loc-suggest-opt { display: flex; justify-content: space-between; gap: 10px; padding: 7px 8px; border-radius: var(--r); font-size: 11px; cursor: pointer; }
 .loc-suggest-opt.active,
 .loc-suggest-opt:hover { background: var(--surface2); }
 .loc-suggest-meta { color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -1664,7 +1664,7 @@ async function doTransfer() {
   color: var(--text);
   background: var(--bg);
   border: 1px solid var(--border2);
-  border-radius: 4px;
+  border-radius: var(--r);
   padding: 2px 6px;
   cursor: pointer;
 }

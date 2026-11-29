@@ -161,7 +161,7 @@ export default class AdminController {
     // Locking yourself out, or removing the last operator, leaves an instance
     // nobody can administer.
     if (user.id === me.id && payload.isActive === false) {
-      return response.conflict({ message: 'Vous ne pouvez pas désactiver votre propre compte' })
+      return response.conflict({ message: 'Tu ne peux pas désactiver ton propre compte' })
     }
     if (user.instanceRole === 'operator' && payload.instanceRole === 'user') {
       const [{ total }] = await db
@@ -201,7 +201,7 @@ export default class AdminController {
   async deleteUser({ auth, params, response }: HttpContext) {
     const me = auth.getUserOrFail()
     if (params.id === me.id) {
-      return response.conflict({ message: 'Utilisez la suppression de compte pour vous-même' })
+      return response.conflict({ message: 'Pour ton propre compte, utilise la suppression de compte' })
     }
 
     const user = await User.query().where('id', params.id).whereNull('deleted_at').first()

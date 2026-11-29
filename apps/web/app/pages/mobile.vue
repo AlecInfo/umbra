@@ -435,7 +435,7 @@ function latencyColor(ms: number | null) {
 }
 
 .m-hero-name {
-  font-family: var(--font-disp);
+  font-family: var(--font-head);
   font-size: 26px;
   font-weight: 700;
   color: var(--text);
@@ -487,7 +487,7 @@ function latencyColor(ms: number | null) {
 .m-stat-icon.dn  { color: var(--accent2); }
 
 .m-stat-val {
-  font-family: var(--font-disp);
+  font-family: var(--font-head);
   font-size: 14px;
   font-weight: 700;
   color: var(--text);

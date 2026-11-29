@@ -397,7 +397,7 @@ export default class OrganizationsController {
     // The invitation names an address; anyone else holding the token is not
     // its recipient.
     if (invitation.email !== user.email.toLowerCase()) {
-      return response.forbidden({ message: 'Cette invitation ne vous est pas destinée' })
+      return response.forbidden({ message: "Cette invitation ne t'est pas destinée" })
     }
 
     const orgId = invitation.orgId!

@@ -170,7 +170,7 @@ function onCut()               { store.disconnect() }
       <div class="stat-card">
         <div class="stat-lbl">{{ t('dash_stat_active') }}</div>
         <div class="stat-val">
-          <span style="color: var(--accent)">{{ store.onlineCount }}</span>
+          <span>{{ store.onlineCount }}</span>
           <span class="stat-suffix">/{{ store.nodes.length }}</span>
         </div>
         <div class="stat-sub">{{ t('dash_stat_active_sub', { off: store.nodes.length - store.onlineCount, warn: store.warningCount }) }}</div>
@@ -191,7 +191,7 @@ function onCut()               { store.disconnect() }
       <div class="stat-card">
         <div class="stat-lbl">{{ t('dash_stat_latency') }}</div>
         <div class="stat-val">
-          <span style="color: var(--accent)">{{ store.avgLatency ?? t('common_dash') }}</span>
+          <span>{{ store.avgLatency ?? t('common_dash') }}</span>
           <span v-if="store.avgLatency" class="stat-suffix">ms</span>
         </div>
         <div class="stat-sub">{{ t('dash_stat_latency_sub') }}</div>

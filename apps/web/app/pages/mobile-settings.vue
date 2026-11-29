@@ -32,7 +32,6 @@ const selectedProtocolLabel = computed(() => protocolOptions.value.find(o => o.v
 const showProtoPicker  = ref(false)
 
 // Subscription sheet
-const showSubSheet = ref(false)
 
 // API keys sheet
 const showApiSheet = ref(false)
@@ -101,15 +100,8 @@ function signOut() {
               <div class="ms-profile-name">alecptt</div>
               <div class="ms-profile-email">alec@umbravpn.io</div>
             </div>
-            <div class="ms-plan-badge">Free</div>
           </div>
 
-          <div class="ms-divider" />
-
-          <button class="ms-row ms-row-tap" @click="showSubSheet = true">
-            <span class="ms-row-label">{{ t('mset_manage_sub') }}</span>
-            <UIcon name="i-lucide-chevron-right" class="ms-chevron" style="width:12px;height:12px" />
-          </button>
         </div>
       </div>
 
@@ -303,64 +295,6 @@ function signOut() {
       </div>
     </Transition>
 
-    <!-- ── Subscription sheet ── -->
-    <Transition name="sheet">
-      <div v-if="showSubSheet" class="ms-overlay" @click.self="showSubSheet = false">
-        <div class="ms-picker-sheet">
-          <div class="ms-sheet-handle" />
-          <div class="ms-picker-header">{{ t('mset_sub_header') }}</div>
-
-          <div class="ms-sub-body">
-            <!-- Plan card -->
-            <div class="ms-sub-plan">
-              <div class="ms-sub-plan-left">
-                <div class="ms-sub-plan-name">Free</div>
-                <div class="ms-sub-plan-price">{{ t('mset_sub_current') }}</div>
-              </div>
-              <div class="ms-plan-badge" style="font-size:10px;padding:4px 10px">{{ t('mset_sub_active') }}</div>
-            </div>
-
-            <!-- Usage rows -->
-            <div class="ms-sub-usage">
-              <div class="ms-sub-usage-row">
-                <span class="ms-sub-usage-lbl">{{ t('mset_sub_nodes') }}</span>
-                <span class="ms-sub-usage-val">2 / 5</span>
-              </div>
-              <div class="ms-sub-usage-bar"><div class="ms-sub-usage-fill" style="width: 40%" /></div>
-
-              <div class="ms-sub-usage-row" style="margin-top:10px">
-                <span class="ms-sub-usage-lbl">{{ t('mset_api_keys') }}</span>
-                <span class="ms-sub-usage-val">1 / 2</span>
-              </div>
-              <div class="ms-sub-usage-bar"><div class="ms-sub-usage-fill" style="width: 50%" /></div>
-            </div>
-
-            <!-- Plans comparatifs -->
-            <div class="ms-sub-plans">
-              <div class="ms-sub-plan-opt">
-                <div class="ms-sub-plan-opt-name">Pro</div>
-                <div class="ms-sub-plan-opt-price">8,90 €/mois</div>
-                <div class="ms-sub-plan-opt-feat">{{ t('mset_sub_pro_feat') }}</div>
-              </div>
-              <div class="ms-sub-plan-opt lifetime">
-                <div class="ms-sub-plan-opt-name">Lifetime</div>
-                <div class="ms-sub-plan-opt-price">149 € unique</div>
-                <div class="ms-sub-plan-opt-feat">{{ t('mset_sub_lifetime_feat') }}</div>
-              </div>
-              <div class="ms-sub-plan-opt business">
-                <div class="ms-sub-plan-opt-name">Business</div>
-                <div class="ms-sub-plan-opt-price">{{ t('mset_sub_business_price') }}</div>
-                <div class="ms-sub-plan-opt-feat">{{ t('mset_sub_business_feat') }}</div>
-              </div>
-            </div>
-
-            <button class="ms-sheet-btn" @click="showSubSheet = false">{{ t('mset_sub_see_plans') }}</button>
-          </div>
-
-          <div class="ms-sheet-safe" />
-        </div>
-      </div>
-    </Transition>
 
     <!-- ── API keys sheet ── -->
     <Transition name="sheet">
@@ -484,7 +418,7 @@ function signOut() {
 .m-icon-btn:active { background: var(--surface2); color: var(--text); }
 
 .ms-title {
-  font-family: var(--font-disp);
+  font-family: var(--font-head);
   font-size: 15px;
   font-weight: 700;
   color: var(--text);
@@ -597,7 +531,7 @@ function signOut() {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-family: var(--font-disp);
+  font-family: var(--font-head);
   font-size: 14px;
   font-weight: 700;
   color: #fff;
@@ -606,17 +540,6 @@ function signOut() {
 .ms-profile-info { flex: 1; display: flex; flex-direction: column; gap: 1px; }
 .ms-profile-name { font-size: 13px; font-weight: 600; color: var(--text); }
 .ms-profile-email { font-size: 11px; color: var(--muted); }
-.ms-plan-badge {
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: .08em;
-  padding: 3px 8px;
-  border-radius: 10px;
-  background: color-mix(in srgb, var(--accent) 12%, transparent);
-  color: var(--accent);
-  border: 1px solid color-mix(in srgb, var(--accent) 25%, transparent);
-  flex-shrink: 0;
-}
 
 /* ── Toggle ── */
 .ms-toggle {
@@ -709,7 +632,7 @@ function signOut() {
 }
 
 .ms-picker-header {
-  font-family: var(--font-disp);
+  font-family: var(--font-head);
   font-size: 13px;
   font-weight: 600;
   color: var(--muted);
@@ -779,42 +702,9 @@ function signOut() {
 /* ══════════════════════════════════════════
    SUBSCRIPTION SHEET
 ══════════════════════════════════════════ */
-.ms-sub-body { padding: 14px 18px 0; display: flex; flex-direction: column; gap: 12px; }
 
-.ms-sub-plan {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  background: var(--surface2);
-  border: 1px solid var(--border2);
-  border-radius: 10px;
-  padding: 12px 14px;
-}
-.ms-sub-plan-name  { font-family: var(--font-disp); font-size: 15px; font-weight: 700; color: var(--text); }
-.ms-sub-plan-price { font-size: 11px; color: var(--muted); margin-top: 2px; }
 
-.ms-sub-usage {}
-.ms-sub-usage-row { display: flex; justify-content: space-between; margin-bottom: 4px; }
-.ms-sub-usage-lbl { font-size: 12px; color: var(--muted); }
-.ms-sub-usage-val { font-size: 12px; color: var(--text); }
-.ms-sub-usage-bar { height: 4px; background: var(--border2); border-radius: 2px; overflow: hidden; }
-.ms-sub-usage-fill { height: 100%; background: var(--accent); border-radius: 2px; }
 
-.ms-sub-plans { display: flex; flex-direction: column; gap: 8px; }
-.ms-sub-plan-opt {
-  background: var(--surface2); border: 1px solid var(--border2); border-radius: 8px; padding: 10px 12px;
-  display: flex; align-items: center; gap: 8px; cursor: pointer; transition: border-color .15s;
-}
-.ms-sub-plan-opt:active { border-color: var(--accent); }
-.ms-sub-plan-opt.lifetime { border-color: color-mix(in srgb, #ffb74f 25%, transparent); }
-.ms-sub-plan-opt.lifetime:active { border-color: #ffb74f; }
-.ms-sub-plan-opt.business { border-color: color-mix(in srgb, var(--accent2) 25%, transparent); }
-.ms-sub-plan-opt.business:active { border-color: var(--accent2); }
-.ms-sub-plan-opt-name { font-family: var(--font-disp); font-size: 12px; font-weight: 700; color: var(--text); flex-shrink: 0; width: 56px; }
-.ms-sub-plan-opt-price { font-size: 11px; font-weight: 700; color: var(--accent); flex-shrink: 0; width: 80px; }
-.ms-sub-plan-opt.lifetime .ms-sub-plan-opt-price { color: #ffb74f; }
-.ms-sub-plan-opt.business .ms-sub-plan-opt-price { color: var(--accent2); }
-.ms-sub-plan-opt-feat { font-size: 10px; color: var(--muted); flex: 1; line-height: 1.3; }
 
 /* ══════════════════════════════════════════
    API KEYS SHEET
@@ -908,6 +798,6 @@ function signOut() {
   justify-content: center;
   margin-bottom: 4px;
 }
-.ms-signout-title { font-family: var(--font-disp); font-size: 16px; font-weight: 700; color: var(--text); }
+.ms-signout-title { font-family: var(--font-head); font-size: 16px; font-weight: 700; color: var(--text); }
 .ms-signout-sub   { font-size: 12px; color: var(--muted); text-align: center; line-height: 1.5; margin-bottom: 4px; }
 </style>

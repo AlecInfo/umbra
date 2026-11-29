@@ -42,17 +42,17 @@ export function sendOrgInvitation(
 ): Promise<boolean> {
   return send(
     to,
-    `${inviterName} vous invite à rejoindre ${orgName} sur UMBRA`,
+    `${inviterName} t'invite à rejoindre ${orgName} sur UMBRA`,
     [
-      `${inviterName} vous invite à rejoindre l'organisation « ${orgName} » sur UMBRA.`,
+      `${inviterName} t'invite à rejoindre l'organisation « ${orgName} » sur UMBRA.`,
       '',
-      "Créez un compte ou connectez-vous, puis collez ce code dans Paramètres → Équipe :",
+      "Crée un compte ou connecte-toi, puis colle ce code dans Paramètres → Équipe :",
       '',
       `    ${token}`,
       '',
       `UMBRA : ${webUrl()}`,
       '',
-      "Cette invitation expire dans 7 jours. Si vous ne l'attendiez pas, ignorez ce message.",
+      "Cette invitation expire dans 7 jours. Si tu ne l'attendais pas, ignore ce message.",
     ].join('\n')
   )
 }
@@ -60,15 +60,15 @@ export function sendOrgInvitation(
 export function sendProvisionedAccount(to: string, tempPassword: string): Promise<boolean> {
   return send(
     to,
-    'Votre compte UMBRA a été créé',
+    'Ton compte UMBRA a été créé',
     [
-      'Un compte UMBRA a été créé pour vous.',
+      'Un compte UMBRA a été créé pour toi.',
       '',
       `    Adresse    : ${to}`,
       `    Mot de passe temporaire : ${tempPassword}`,
       '',
-      `Connectez-vous sur ${webUrl('/login')}.`,
-      'Il vous sera demandé de choisir un nouveau mot de passe avant de continuer.',
+      `Connecte-toi sur ${webUrl('/login')}.`,
+      'Tu devras choisir un nouveau mot de passe avant de continuer.',
     ].join('\n')
   )
 }
@@ -76,15 +76,15 @@ export function sendProvisionedAccount(to: string, tempPassword: string): Promis
 export function sendPasswordReset(to: string, tempPassword: string): Promise<boolean> {
   return send(
     to,
-    'Votre mot de passe UMBRA a été réinitialisé',
+    'Ton mot de passe UMBRA a été réinitialisé',
     [
-      "Le mot de passe de votre compte UMBRA a été réinitialisé par l'opérateur de l'instance.",
-      'Vos sessions en cours ont été fermées.',
+      "Le mot de passe de ton compte UMBRA a été réinitialisé par l'opérateur de l'instance.",
+      'Tes sessions en cours ont été fermées.',
       '',
       `    Mot de passe temporaire : ${tempPassword}`,
       '',
-      `Connectez-vous sur ${webUrl('/login')} et choisissez un nouveau mot de passe.`,
-      "Si vous n'êtes pas à l'origine de cette demande, contactez votre opérateur.",
+      `Connecte-toi sur ${webUrl('/login')} et choisis un nouveau mot de passe.`,
+      "Si tu n'es pas à l'origine de cette demande, contacte ton opérateur.",
     ].join('\n')
   )
 }
@@ -108,7 +108,7 @@ export function sendAlert(
       '',
       `Voir le nœud : ${webUrl(`/nodes/${alert.nodeId}`)}`,
       '',
-      'Vous recevez ce message parce que les notifications sont activées dans Paramètres → Notifications.',
+      'Tu reçois ce message parce que les notifications sont activées dans Paramètres → Notifications.',
     ].join('\n')
   )
 }

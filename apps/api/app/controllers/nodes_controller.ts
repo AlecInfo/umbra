@@ -282,7 +282,7 @@ export default class NodesController {
       // You cannot hand a node to an org you do not administer.
       const role = await resolveOrgRole(user.id, orgId)
       if (role !== 'owner' && role !== 'admin') {
-        return response.forbidden({ message: "Vous n'administrez pas cette organisation" })
+        return response.forbidden({ message: "Tu n'administres pas cette organisation" })
       }
     }
 
@@ -300,7 +300,7 @@ export default class NodesController {
       const shared = mine.some((m) => theirs.some((o) => o.orgId === m.orgId))
       if (!shared) {
         return response.forbidden({
-          message: 'Vous ne partagez aucune organisation avec cette personne',
+          message: "Tu ne partages aucune organisation avec cette personne",
         })
       }
       targetUserId = target.id

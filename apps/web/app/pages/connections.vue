@@ -143,7 +143,7 @@ const favouriteNodeCount = computed(() =>
     <div class="stat-grid mb">
       <div class="stat-card">
         <div class="stat-lbl">{{ t('conn_stat_today') }}</div>
-        <div class="stat-val"><span style="color: var(--accent)">{{ todayConns }}</span></div>
+        <div class="stat-val"><span>{{ todayConns }}</span></div>
         <div class="stat-sub">{{ todayDelta }}</div>
       </div>
       <div class="stat-card">
@@ -153,7 +153,7 @@ const favouriteNodeCount = computed(() =>
       </div>
       <div class="stat-card">
         <div class="stat-lbl">{{ t('conn_stat_data') }}</div>
-        <div class="stat-val"><span style="color: var(--accent)">{{ todayTraffic }}</span></div>
+        <div class="stat-val"><span>{{ todayTraffic }}</span></div>
         <div class="stat-sub">{{ t('conn_stat_data_sub') }}</div>
       </div>
       <div class="stat-card">

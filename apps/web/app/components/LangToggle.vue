@@ -30,7 +30,7 @@ const langs: { value: Lang; label: string }[] = [
   padding: 2px;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 5px;
+  border-radius: var(--r);
 }
 .lang-btn {
   background: transparent;
@@ -40,7 +40,7 @@ const langs: { value: Lang; label: string }[] = [
   font-size: 10px;
   font-weight: 600;
   font-family: var(--font-mono);
-  border-radius: 3px;
+  border-radius: var(--r);
   cursor: pointer;
   letter-spacing: .04em;
   transition: background .15s, color .15s;

@@ -39,9 +39,14 @@ function duration(a: Alert): string {
 
 function alertDetail(a: Alert): string {
   // A resolved alert is history: say how long it lasted, not what was wrong.
-  if (!a.firing) return t(`alert_resolved_detail_${a.type === 'node_offline' ? 'offline' : 'metric'}`, { d: duration(a) })
-  if (a.lastValue === null || a.thresholdValue === null) return t(`alert_detail_${a.type}`)
+  if (!a.firing) {
+    const kind = a.type === 'node_offline' ? 'offline' : a.type === 'peer_disconnected' ? 'peer' : 'metric'
+    return t(`alert_resolved_detail_${kind}`, { d: duration(a) })
+  }
   const unit = a.thresholdUnit ?? ''
+  // No sample yet (or a type without a measure): never show a raw {value} placeholder.
+  if (a.lastValue === null && a.thresholdValue !== null) return t('alert_detail_threshold', { threshold: `${a.thresholdValue}${unit}` })
+  if (a.lastValue === null || a.thresholdValue === null) return t(`alert_detail_${a.type}`)
   return t('alert_detail_metric', {
     value:     `${Math.round(a.lastValue)}${unit}`,
     threshold: `${a.thresholdValue}${unit}`,
