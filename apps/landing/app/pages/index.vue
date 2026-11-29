@@ -5,8 +5,8 @@ const toast = useToast()
 // ── SEO réactif selon la langue ──────────────────────────────────
 useSeoMeta({
   description: () => lang.value === 'fr'
-    ? 'UMBRA relie tes machines en un réseau privé WireGuard piloté depuis ton propre serveur. Accède à ton homelab de partout sans ouvrir de port. Open-source, gratuit pour toujours.'
-    : 'UMBRA links your machines into one private WireGuard network run from your own server. Reach your homelab from anywhere without opening a port. Open-source, free forever.'
+    ? 'UMBRA relie tes machines en un réseau privé WireGuard piloté depuis ton propre serveur. Accède à ton homelab de partout sans ouvrir de port. Open-source et gratuit.'
+    : 'UMBRA links your machines into one private WireGuard network run from your own server. Reach your homelab from anywhere without opening a port. Open-source and free.'
 })
 useHead(computed(() => ({ htmlAttrs: { lang: lang.value } })))
 
@@ -167,7 +167,7 @@ onUnmounted(() => {
     </section>
 
     <!-- ─── Product shot, right under the hero ──────────────── -->
-    <LandingDemo />
+    <LandingShowcase />
 
     <!-- ─── S2 LE PROBLÈME ────────────────────────────────── -->
     <LandingTrust />

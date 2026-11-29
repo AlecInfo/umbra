@@ -15,10 +15,10 @@ export default defineNuxtConfig({
       title: 'UMBRA — Your self-hosted private network | WireGuard + Headscale',
       meta: [
         { name: 'google-site-verification', content: 'UsingBJtmIJfRNwbflBN9xbW0brPx1GuHDIcSroxDl8' },
-        { name: 'description', content: 'UMBRA links your machines into one private WireGuard network run from your own server. Reach your homelab from anywhere without opening a port. Open-source, free forever.' },
+        { name: 'description', content: 'UMBRA links your machines into one private WireGuard network run from your own server. Reach your homelab from anywhere without opening a port. Open-source and free.' },
         { name: 'keywords', content: 'umbra, umbra vpn, umbravpn, self-hosted vpn, wireguard manager, open-source vpn, vpn mesh network, headscale, wireguard gui, vpn manager' },
         { property: 'og:title', content: 'UMBRA — Your self-hosted private network' },
-        { property: 'og:description', content: 'Your machines, one private WireGuard network, run from your own server. Open-source, free forever.' },
+        { property: 'og:description', content: 'Your machines, one private WireGuard network, run from your own server. Open-source and free.' },
         { property: 'og:type', content: 'website' },
         { property: 'og:url', content: 'https://umbravpn.io' },
         { property: 'og:site_name', content: 'UMBRA' },
@@ -30,7 +30,7 @@ export default defineNuxtConfig({
         { property: 'og:locale:alternate', content: 'fr_FR' },
         { name: 'twitter:card', content: 'summary_large_image' },
         { name: 'twitter:title', content: 'UMBRA — Your self-hosted private network' },
-        { name: 'twitter:description', content: 'Your machines, one private network, your server. Free forever.' },
+        { name: 'twitter:description', content: 'Your machines, one private network, your server. Free and open-source.' },
         { name: 'twitter:image', content: 'https://umbravpn.io/og-image.png' },
         { name: 'viewport', content: 'width=device-width, initial-scale=1' },
         { charset: 'utf-8' }
