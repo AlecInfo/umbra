@@ -9,8 +9,8 @@ import { useNodesStore } from '~/stores/nodes'
 | parent on a shared Pi: one status, one button, a list of places to go out from.
 |
 | It follows the person, not the screen. An explicit choice (users.ui_mode) wins
-| everywhere. Otherwise: simple for an account that has nodes but administers
-| none of them; full for everyone else, including a new account with no node yet
+| everywhere. Otherwise: simple for an account whose every node it may only
+| connect through; full for everyone else — read access included, including a new account with no node yet
 | (it is about to set one up) and the instance operator.
 */
 export type UiMode = 'simple' | 'full'
@@ -24,8 +24,11 @@ export function useUiMode() {
   const automatic = computed<UiMode>(() => {
     if (auth.isOperator) return 'full'
     if (!nodes.loaded || nodes.nodes.length === 0) return 'full'
-    const administers = nodes.nodes.some(n => n.permission === 'manage' || n.permission === 'admin')
-    return administers ? 'full' : 'simple'
+    // Simple is for people who only connect. Someone given read access is
+    // there to watch a node — its metrics live in the full dashboard, and the
+    // simple one would offer them a connect button they are not allowed to use.
+    const onlyConnects = nodes.nodes.every(n => n.permission === 'connect')
+    return onlyConnects ? 'simple' : 'full'
   })
 
   const preference = computed(() => auth.user?.uiMode ?? null)

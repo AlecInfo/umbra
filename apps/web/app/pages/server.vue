@@ -11,7 +11,12 @@ definePageMeta({ layout: 'auth' })
 const { t } = useT()
 const server = useServerUrl()
 
+// Coming back to change it: start from the current address, not a blank field.
 const input   = ref('')
+onMounted(() => {
+  const base = server.stored.value
+  if (base) input.value = base.replace(/\/api\/v1$/, '')
+})
 const testing = ref(false)
 const error   = ref('')
 

@@ -7,6 +7,19 @@ const colorMode = useColorMode()
 const auth = useAuthStore()
 const { t } = useT()
 
+/*
+| Inside the apps, which instance this form talks to, and a way out of it. The
+| address is asked for once; without this link a typo that still answered
+| /health, or a move to another server, meant reinstalling.
+| Read after mount: the page is prerendered, where there is no app.
+*/
+const serverHost = ref<string | null>(null)
+onMounted(() => {
+  if (!isDesktopApp()) return
+  const base = useServerUrl().stored.value
+  try { serverHost.value = base ? new URL(base).host : null } catch { serverHost.value = null }
+})
+
 const email    = ref('')
 const password = ref('')
 const showPwd  = ref(false)
@@ -128,6 +141,10 @@ async function login() {
         <div class="form-footer">
           {{ t('auth_no_account') }}
           <NuxtLink to="/register" class="form-link">{{ t('auth_register_link') }}</NuxtLink>
+        </div>
+        <div v-if="serverHost" class="form-footer">
+          {{ t('auth_server', { host: serverHost }) }}
+          <NuxtLink to="/server" class="form-link">{{ t('auth_server_change') }}</NuxtLink>
         </div>
       </div>
     </div>
