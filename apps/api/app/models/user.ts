@@ -72,6 +72,10 @@ export default class User extends compose(BaseModel, AuthFinder) {
   @column()
   declare agentDefaults: AgentDefaults
 
+  // Interface: 'simple', 'full', or null for automatic (see migration 029).
+  @column()
+  declare uiMode: 'simple' | 'full' | null
+
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime
 

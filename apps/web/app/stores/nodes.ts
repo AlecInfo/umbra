@@ -109,6 +109,9 @@ export const useNodesStore = defineStore('nodes', () => {
   const { t } = useT()
 
   const nodes = ref<Node[]>([])
+  // True once the list has come back at least once: an empty list then means
+  // "no nodes", not "not asked yet".
+  const loaded = ref(false)
   const loading = ref(false)
   const error = ref<string | null>(null)
   // When the server stopped answering (no response, or the tunnel's 502/530),
@@ -153,6 +156,7 @@ export const useNodesStore = defineStore('nodes', () => {
       const api = useApi()
       const res = await api<{ data: ApiNode[] }>('/nodes', { query: { perPage: 100 } })
       nodes.value = applySession(res.data.map(mapApiNode))
+      loaded.value = true
       unreachableSince.value = null
 
       // Compute upload/download rate for the connected node
@@ -369,6 +373,7 @@ export const useNodesStore = defineStore('nodes', () => {
   function reset() {
     stopPolling()
     nodes.value = []
+    loaded.value = false
     loading.value = false
     error.value = null
     unreachableSince.value = null
@@ -382,5 +387,5 @@ export const useNodesStore = defineStore('nodes', () => {
     lastUsedId.value = null
   }
 
-  return { reset, nodes, loading, error, unreachableSince, fetchNodes, fetchSession, session, setConnected, disconnect, deleteNode, startPolling, stopPolling, connectedNode, pendingNode, pendingId, onlineCount, warningCount, alertCount, avgLatency, lastUsedId, connectedAt, savedStatus, connectedId, connecting, uploadSpeed, downloadSpeed, connectCommands }
+  return { reset, nodes, loaded, loading, error, unreachableSince, fetchNodes, fetchSession, session, setConnected, disconnect, deleteNode, startPolling, stopPolling, connectedNode, pendingNode, pendingId, onlineCount, warningCount, alertCount, avgLatency, lastUsedId, connectedAt, savedStatus, connectedId, connecting, uploadSpeed, downloadSpeed, connectCommands }
 })

@@ -65,4 +65,22 @@ test.group('Auth', () => {
     const res = await client.get('/api/v1/auth/me')
     res.assertStatus(401)
   })
+
+  test('the interface choice is saved per account, and null goes back to automatic', async ({ client, assert }) => {
+    const reg = await client.post('/api/v1/auth/register').json({ email: 'ui@test.io', password: 'supersecret' })
+    const auth = { Authorization: `Bearer ${reg.body().token.value}` }
+
+    let me = await client.get('/api/v1/auth/me').headers(auth)
+    assert.isNull(me.body().user.uiMode)
+
+    ;(await client.patch('/api/v1/auth/me').headers(auth).json({ uiMode: 'simple' })).assertStatus(200)
+    me = await client.get('/api/v1/auth/me').headers(auth)
+    assert.equal(me.body().user.uiMode, 'simple')
+
+    ;(await client.patch('/api/v1/auth/me').headers(auth).json({ uiMode: 'fancy' })).assertStatus(422)
+
+    ;(await client.patch('/api/v1/auth/me').headers(auth).json({ uiMode: null })).assertStatus(200)
+    me = await client.get('/api/v1/auth/me').headers(auth)
+    assert.isNull(me.body().user.uiMode)
+  })
 })

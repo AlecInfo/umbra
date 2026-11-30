@@ -2186,7 +2186,47 @@ body:has(.vpn-bar) .notif-stack { bottom: 84px; }
   .map-body  { height: 220px; }
 }
 
-/* Mobile — auth pages only (app users are redirected to /mobile) */
+/* ─── Narrow screens: the full dashboard on a phone ─────── */
+/* The sidebar becomes a drawer behind a menu button, grids fold to one or two
+   columns, and wide tables scroll sideways inside their card. */
+.mobile-bar, .nav-scrim { display: none; }
+@media (max-width: 768px) {
+  .app-shell { flex-direction: column; }
+  .mobile-bar {
+    display: flex; align-items: center; gap: 12px; flex-shrink: 0;
+    padding: 10px 14px; padding-top: calc(10px + env(safe-area-inset-top));
+    background: var(--surface); border-bottom: 1px solid var(--border);
+  }
+  .mobile-menu-btn {
+    display: flex; align-items: center; justify-content: center;
+    width: 36px; height: 36px; border-radius: var(--r);
+    background: transparent; border: 1px solid var(--border2); color: var(--text); cursor: pointer;
+  }
+  .sidebar {
+    position: fixed; top: 0; left: 0; bottom: 0; z-index: 300;
+    width: min(280px, 82vw);
+    transform: translateX(-100%);
+    transition: transform var(--dur-enter) var(--ease-out);
+  }
+  .sidebar.open { transform: none; box-shadow: 0 0 60px rgba(0,0,0,.5); }
+  .nav-scrim { display: block; position: fixed; inset: 0; z-index: 290; background: rgba(0,0,0,.5); }
+  .app-content { padding: 16px; }
+  .offline-banner { margin: -16px -16px 16px; top: -16px; }
+  .page-header { flex-wrap: wrap; gap: 12px; }
+  .page-sub { white-space: normal; }
+  .stat-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .detail-grid, .settings-wrap, .inst-cols { grid-template-columns: 1fr; }
+  .node-table, .conn-table, .keys-table, .peers-table { overflow-x: auto; }
+  .node-table > *, .conn-table > *, .keys-table > * { min-width: 720px; }
+  /* No sidebar to clear any more: the bar spans the screen. */
+  .vpn-bar { left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); }
+  /* Settings: one long page; the section list would only push it down. */
+  .settings-nav { display: none; }
+  .setting-row { flex-wrap: wrap; gap: 10px; }
+  .setting-row > :last-child { max-width: 100%; overflow-x: auto; }
+}
+
+/* Auth pages on a narrow screen */
 @media (max-width: 768px) {
   .login-left  { display: none; }
   .login-wrap  { height: auto; min-height: 100vh; min-height: 100svh; }

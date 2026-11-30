@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useUiMode } from '~/composables/useUiMode'
 import { useAuthStore } from '~/stores/auth'
 import { useNodesStore } from '~/stores/nodes'
 import { useNotifications } from '~/composables/useNotifications'
@@ -16,6 +17,18 @@ const themes = computed(() => [
   { value: 'dark',  label: t('settings_theme_dark') },
   { value: 'light', label: t('settings_theme_light') },
 ])
+// Which interface this account sees — 'auto' follows its permissions (useUiMode).
+const { preference: uiPreference, setPreference: setUiPreference } = useUiMode()
+const uiModes = computed(() => [
+  { value: 'auto',   label: t('ui_mode_auto') },
+  { value: 'simple', label: t('ui_mode_simple') },
+  { value: 'full',   label: t('ui_mode_full') },
+])
+const uiModeValue = computed(() => uiPreference.value ?? 'auto')
+async function onUiMode(v: string) {
+  await setUiPreference(v === 'auto' ? null : (v as 'simple' | 'full'))
+}
+
 const langs = [{ value: 'fr', label: 'Français' }, { value: 'en', label: 'English' }]
 
 // Alert emails, saved on the account. Only what the server actually sends is
@@ -889,6 +902,9 @@ async function copyTemp() {
             </SettingRow>
             <SettingRow :label="t('settings_lang_label')" :sub="t('settings_lang_sub')">
               <SegmentedControl :model-value="lang" :options="langs" @update:model-value="setLang($event as 'fr' | 'en')" />
+            </SettingRow>
+            <SettingRow :label="t('ui_mode_label')" :sub="t('ui_mode_sub')">
+              <SegmentedControl :model-value="uiModeValue" :options="uiModes" @update:model-value="onUiMode($event as string)" />
             </SettingRow>
           </div>
         </div>

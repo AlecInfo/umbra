@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { categoryIcons } from '~/composables/useCategoryIcons'
 
-definePageMeta({ layout: 'mobile' })
+definePageMeta({ layout: 'simple' })
 
 const store     = useNodesStore()
 const { t }     = useT()
@@ -20,7 +20,7 @@ watch(() => store.connectedNode, (node) => {
     elapsed.value = Math.floor((Date.now() - connectionStart.value) / 1000)
     timer = setInterval(() => {
       elapsed.value = Math.floor((Date.now() - connectionStart.value!) / 1000)
-    }, 1000)
+    }, 15000)
   } else {
     connectionStart.value = null
     elapsed.value = 0
@@ -29,13 +29,12 @@ watch(() => store.connectedNode, (node) => {
 
 onUnmounted(() => { if (timer) clearInterval(timer) })
 
+// In words, not a stopwatch: "2 min", "1 h 05".
 const duration = computed(() => {
-  const h = Math.floor(elapsed.value / 3600)
-  const m = Math.floor((elapsed.value % 3600) / 60)
-  const s = elapsed.value % 60
-  return h > 0
-      ? `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`
-      : `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`
+  const m = Math.floor(elapsed.value / 60)
+  if (m < 1) return t('mob_just_now')
+  if (m < 60) return `${m} min`
+  return `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')}`
 })
 
 // ── Last used (use persisted connectedId from store) ────────────────────────
@@ -67,13 +66,6 @@ function selectNode(id: string) {
   showModal.value = false
 }
 
-// Latency quality → color
-function latencyColor(ms: number | null) {
-  if (ms === null) return 'var(--muted)'
-  if (ms < 30)  return 'var(--accent)'
-  if (ms < 100) return 'var(--warning)'
-  return 'var(--offline)'
-}
 </script>
 
 <template>
@@ -84,7 +76,7 @@ function latencyColor(ms: number | null) {
       <div class="m-logo">
         <span class="m-logo-text">UMBRA</span><span class="m-logo-dot">.</span>
       </div>
-      <button class="m-icon-btn" @click="navigateTo('/mobile-settings')" :aria-label="t('mset_title')">
+      <button class="m-icon-btn" @click="navigateTo('/simple-settings')" :aria-label="t('mset_title')">
         <UIcon name="i-lucide-settings" style="width:16px;height:16px" />
       </button>
     </header>
@@ -109,48 +101,14 @@ function latencyColor(ms: number | null) {
           <span class="m-status-pip" :class="{ connected: store.connectedNode }" />
           {{ store.connectedNode ? t('mob_protected') : t('mob_unprotected') }}
         </div>
-        <div class="m-hero-name">
-          {{ store.connectedNode ? store.connectedNode.name : t('mob_not_connected') }}
-        </div>
         <div class="m-hero-detail">
           {{ store.connectedNode
-            ? `${store.connectedNode.ip} · ${store.connectedNode.location}`
+            ? t('mob_connected_since', { place: store.connectedNode.location || store.connectedNode.name, d: duration })
             : t('mob_hero_sub')
           }}
         </div>
       </div>
 
-    </div>
-
-    <!-- ── Stats strip (always in DOM → no layout shift) ── -->
-    <div class="m-stats-strip" :class="{ 'is-visible': store.connectedNode }">
-      <div class="m-stat-item">
-        <div class="m-stat-main">
-          <UIcon name="i-lucide-arrow-up" class="m-stat-icon up" style="width:12px;height:12px" />
-          <span class="m-stat-val">1.2 <span class="m-stat-unit">MB/s</span></span>
-        </div>
-        <span class="m-stat-lbl">{{ t('mob_stat_upload') }}</span>
-      </div>
-      <div class="m-stat-sep" />
-      <div class="m-stat-item">
-        <div class="m-stat-main">
-          <UIcon name="i-lucide-arrow-down" class="m-stat-icon dn" style="width:12px;height:12px" />
-          <span class="m-stat-val">4.8 <span class="m-stat-unit">MB/s</span></span>
-        </div>
-        <span class="m-stat-lbl">{{ t('mob_stat_download') }}</span>
-      </div>
-      <div class="m-stat-sep" />
-      <div class="m-stat-item">
-        <span class="m-stat-val" :style="`color: ${store.connectedNode ? latencyColor(store.connectedNode.latency) : 'var(--muted)'}`">
-          {{ store.connectedNode?.latency ?? '—' }}<span class="m-stat-unit" style="color: var(--muted)">ms</span>
-        </span>
-        <span class="m-stat-lbl">{{ t('mob_stat_latency') }}</span>
-      </div>
-      <div class="m-stat-sep" />
-      <div class="m-stat-item">
-        <span class="m-stat-val mono-timer">{{ duration || '00:00' }}</span>
-        <span class="m-stat-lbl">{{ t('mob_stat_duration') }}</span>
-      </div>
     </div>
 
     <!-- ── Actions (fixed 2-slot height to avoid layout shift) ── -->
@@ -244,11 +202,6 @@ function latencyColor(ms: number | null) {
                 </div>
                 <div class="m-node-sub">
                   {{ node.location }}
-                  <span
-                      v-if="node.latency !== null"
-                      class="m-node-lat-inline"
-                      :style="`color: ${latencyColor(node.latency)}`"
-                  >· {{ node.latency }}ms</span>
                 </div>
               </div>
 
@@ -275,7 +228,11 @@ function latencyColor(ms: number | null) {
 .m-shell {
   min-height: 100dvh;
   background: var(--bg);
-  font-family: var(--font-mono);
+  /* One column, the same on a phone and on a laptop. */
+  width: 100%;
+  max-width: 520px;
+  margin-inline: auto;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -407,114 +364,37 @@ function latencyColor(ms: number | null) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  font-size: 10px;
-  letter-spacing: .14em;
-  color: var(--muted);
+  gap: 10px;
+  font-size: 28px;
+  letter-spacing: -.02em;
+  color: var(--text);
   font-weight: 600;
   transition: color .4s;
 }
 .m-hero-label.connected { color: var(--accent); }
 
-.m-status-pip {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--muted);
-  flex-shrink: 0;
-  transition: background .4s;
-}
-.m-status-pip.connected {
-  background: var(--accent);
-  box-shadow: 0 0 6px var(--accent);
-  animation: pip-pulse 2s infinite;
-}
 @keyframes pip-pulse {
   0%, 100% { box-shadow: 0 0 4px var(--accent); }
   50%       { box-shadow: 0 0 10px var(--accent), 0 0 18px color-mix(in srgb, var(--accent) 40%, transparent); }
 }
 
-.m-hero-name {
-  font-family: var(--font-head);
-  font-size: 26px;
-  font-weight: 700;
-  color: var(--text);
-  line-height: 1.1;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 280px;
-}
 
 .m-hero-detail {
-  font-size: 11px;
+  font-size: 15px;
   color: var(--muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 260px;
+  line-height: 1.5;
+  max-width: 34ch;
+  margin-inline: auto;
 }
 
 /* ══════════════════════════════════════════
    STATS STRIP
 ══════════════════════════════════════════ */
-.m-stats-strip {
-  display: flex;
-  align-items: center;
-  gap: 0;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  margin: 0 16px;
-  overflow: hidden;
-  flex-shrink: 0;
-}
 
-.m-stat-item {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 3px;
-  padding: 10px 6px;
-}
-.m-stat-main {
-  display: flex;
-  align-items: center;
-  gap: 3px;
-}
-.m-stat-icon.up  { color: var(--accent); }
-.m-stat-icon.dn  { color: var(--accent2); }
 
-.m-stat-val {
-  font-family: var(--font-head);
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--text);
-  line-height: 1;
-  white-space: nowrap;
-}
-.m-stat-unit { font-size: 10px; font-weight: 400; color: var(--muted); }
-.m-stat-lbl  { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
-.mono-timer  { font-family: var(--font-mono); font-size: 13px; letter-spacing: .04em; }
 
-.m-stat-sep {
-  width: 1px;
-  height: 32px;
-  background: var(--border);
-  flex-shrink: 0;
-}
 
 /* Stats: invisible when disconnected, no layout shift */
-.m-stats-strip {
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity .4s ease;
-}
-.m-stats-strip.is-visible {
-  opacity: 1;
-  pointer-events: auto;
-}
 
 /* ══════════════════════════════════════════
    ACTIONS
@@ -531,7 +411,7 @@ function latencyColor(ms: number | null) {
   width: 100%;
   padding: 15px;
   border-radius: 10px;
-  font-family: var(--font-mono);
+  font-family: inherit;
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
@@ -586,10 +466,12 @@ function latencyColor(ms: number | null) {
   z-index: 200;
   display: flex;
   align-items: flex-end;
+  justify-content: center;
 }
 
 .m-sheet {
   width: 100%;
+  max-width: 520px;
   max-height: 82dvh;
   background: var(--surface);
   border-radius: 20px 20px 0 0;
@@ -706,11 +588,6 @@ function latencyColor(ms: number | null) {
   flex-shrink: 0;
 }
 
-.m-node-lat-inline {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  font-weight: 500;
-}
 
 .m-sheet-safe {
   height: env(safe-area-inset-bottom, 16px);

@@ -5,6 +5,11 @@ import { useAuthStore } from '~/stores/auth'
 const store = useNodesStore()
 const auth  = useAuthStore()
 const route  = useRoute()
+
+// On a narrow screen the sidebar is a drawer behind a menu button; it closes
+// itself on every navigation.
+const navOpen = ref(false)
+watch(() => route.fullPath, () => { navOpen.value = false })
 const colorMode = useColorMode()
 const { t } = useT()
 
@@ -90,8 +95,19 @@ async function logout() {
 <template>
   <div class="app-shell">
 
+      <!-- Narrow screens: a top bar with the menu button -->
+      <header class="mobile-bar">
+        <button class="mobile-menu-btn" :aria-label="t('side_menu')" :aria-expanded="navOpen" @click="navOpen = !navOpen">
+          <UIcon :name="navOpen ? 'i-lucide-x' : 'i-lucide-menu'" style="width:18px;height:18px" />
+        </button>
+        <NuxtLink to="/" style="text-decoration: none">
+          <span class="logo-text">UMBRA<span class="logo-dot">.</span></span>
+        </NuxtLink>
+      </header>
+      <div v-if="navOpen" class="nav-scrim" @click="navOpen = false" />
+
       <!-- Sidebar -->
-      <aside class="sidebar">
+      <aside class="sidebar" :class="{ open: navOpen }">
         <div class="sidebar-logo">
           <NuxtLink to="/" style="text-decoration: none">
             <span class="logo-text">UMBRA<span class="logo-dot">.</span></span>

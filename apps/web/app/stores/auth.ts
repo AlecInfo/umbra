@@ -14,6 +14,8 @@ export interface ApiUser {
   notificationPrefs: { offline: boolean; system: boolean }
   // Agent settings for this account's personal nodes.
   agentDefaults: { heartbeatIntervalSeconds: number; autoUpdate: boolean }
+  // Which interface: 'simple', 'full', or null for automatic (useUiMode).
+  uiMode: 'simple' | 'full' | null
 }
 
 interface AuthResponse {

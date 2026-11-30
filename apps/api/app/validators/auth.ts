@@ -25,6 +25,8 @@ export const updateProfileValidator = vine.compile(
         system: vine.boolean().optional(),
       })
       .optional(),
+    // Interface choice; null goes back to automatic.
+    uiMode: vine.enum(['simple', 'full'] as const).nullable().optional(),
     // Defaults for this account's personal nodes — and applied to all of them.
     agentDefaults: vine
       .object({
