@@ -47,10 +47,26 @@ jobs:
       # The packaged apps embed this same build, client-rendered and static.
       # It is checked here because the two modes can diverge — anything that
       # only works with a server rendering it first breaks the apps and nothing
-      # else. The Rust shell is not compiled: it needs GTK/WebKit system
-      # libraries, so that belongs in a release workflow.
+      # else.
       - name: Build web for the packaged apps
         run: pnpm --filter=web build:app
+
+      # The Rust shell, on Linux only: the installers for every system are
+      # built by desktop-release.yml, on tags. This catches a broken shell at
+      # the commit that broke it rather than on release day.
+      - name: System libraries for the desktop shell
+        run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: apps/desktop/src-tauri -> target
+
+      - name: Lint the desktop shell
+        run: cargo clippy --manifest-path apps/desktop/src-tauri/Cargo.toml -- -D warnings
 
   test:
     name: API tests

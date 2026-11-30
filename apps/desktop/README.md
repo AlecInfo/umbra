@@ -19,9 +19,13 @@ commands the web dashboard can only hand out as copy-paste.
 Tailscale must therefore be present. The connect modal says so when it is not,
 instead of failing with a command-not-found.
 
-Commands that change state need root, so they go through `pkexec`: the desktop
-shows its own authentication dialog. The app never asks for your password
-itself, which is precisely what a VPN client should not teach people to do.
+On Linux, joining the network needs root, so it goes through `pkexec`: the
+desktop shows its own authentication dialog, and the app never asks for your
+password itself, which is precisely what a VPN client should not teach people
+to do. That join names you tailscale's operator, so switching exit node or
+cutting afterwards happens without any prompt. On macOS and Windows the
+Tailscale app already runs the daemon for the logged-in user and nothing asks
+for a password.
 
 ## How the two halves meet
 
@@ -49,10 +53,18 @@ sudo apt install libwebkit2gtk-4.1-dev build-essential curl wget file \
   libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev
 ```
 
+## Releasing
+
+`.github/workflows/desktop-release.yml` builds the installers for Linux (deb,
+rpm, AppImage), Windows (msi, exe) and macOS (universal dmg) and attaches them
+to a draft GitHub release. Bump `version` in `src-tauri/tauri.conf.json` and
+`Cargo.toml`, then push the tag `desktop-v<version>`. The builds are not signed
+yet. The CI lints the Rust shell on every push.
+
 ## Mobile
 
-The interface is ready — `middleware/device.global.ts` sends narrow viewports to
-the mobile pages, so the phone build lands on them by itself. Carrying traffic is
+The interface is ready — the simple interface (`/simple`) is what someone who
+only connects lands on, whatever the screen. Carrying traffic is
 the part that is not: on iOS and Android there is no `tailscale` binary to drive,
 and a tunnel means implementing `NEPacketTunnelProvider` or `VpnService` as
 native plugins — rebuilding what the Tailscale apps already do.

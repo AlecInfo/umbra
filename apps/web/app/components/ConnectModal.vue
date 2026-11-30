@@ -40,6 +40,14 @@ watch(() => props.open, (open) => {
   appState.value = 'idle'
   appError.value = ''
   forceManual.value = false
+  // The click on "Connect" was the decision: in the app, act on it rather
+  // than ask a second time. The button stays for a retry after a failure.
+  if (canRunHere.value) connectHere()
+}, { immediate: true })
+
+// Once the exit node confirms this machine there is nothing left to read.
+watch(() => [appState.value, props.sessionState] as const, ([state, session]) => {
+  if (props.open && state === 'done' && session === 'active') setTimeout(() => emit('close'), 1200)
 })
 
 async function connectHere() {
@@ -73,8 +81,21 @@ async function connectHere() {
     appState.value = 'done'
   } catch (err) {
     appState.value = 'failed'
-    appError.value = err instanceof Error ? err.message : String(err)
+    appError.value = describeAppError(err)
   }
+}
+
+/*
+| The shell returns stable codes for the failures it words itself; anything
+| else is tailscale's own message, shown as is because it is what a search
+| will find.
+*/
+function describeAppError(err: unknown): string {
+  const raw = err instanceof Error ? err.message : String(err)
+  if (raw === 'denied') return t('conn_modal_app_denied')
+  if (raw === 'no_pkexec') return t('conn_modal_app_no_pkexec')
+  if (raw === 'tailscale_failed' || !raw) return t('conn_modal_app_failed')
+  return raw
 }
 
 function writeToClipboard(text: string) {
