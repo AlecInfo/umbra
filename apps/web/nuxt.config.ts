@@ -1,5 +1,6 @@
 import { createRequire } from 'node:module'
 import { dirname } from 'node:path'
+import { categoryIcons } from './app/composables/useCategoryIcons'
 
 /*
 | UMBRA_APP=1 builds the same application for the Tauri shells — desktop,
@@ -76,7 +77,9 @@ export default defineNuxtConfig({
   // which the CSP now blocks, and which handed every visitor's IP to a third
   // party. The packaged apps, with no server, fetched every icon from there.
   icon: {
-    clientBundle: { scan: true },
+    // The scan only reads components: icons named in a plain .ts file (the
+    // node categories) have to be listed, or the apps show an empty square.
+    clientBundle: { scan: true, icons: Object.values(categoryIcons).map(i => i.replace(/^i-lucide-/, 'lucide:')) },
     provider: isApp ? 'none' : 'server',
     fallbackToApi: false,
   },
