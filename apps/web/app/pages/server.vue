@@ -61,7 +61,7 @@ async function submit() {
               v-model="input"
               class="form-input"
               type="text"
-              placeholder="ex: umbra.mondomaine.ch"
+              :placeholder="t('server_ph')"
               @keyup.enter="submit"
             >
           </div>

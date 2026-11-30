@@ -226,7 +226,8 @@ function copySwitch() {
 }
 
 .connect-name {
-  color: var(--accent);
+  color: var(--text);
+  font-weight: 600;
 }
 
 .connect-section {
