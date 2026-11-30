@@ -14,6 +14,7 @@ const store = useNodesStore()
 <template>
   <UApp>
     <slot />
+    <AppUpdate />
 
     <ConnectModal
       :open="store.connectCommands !== null"

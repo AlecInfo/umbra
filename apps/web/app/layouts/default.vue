@@ -172,6 +172,7 @@ async function logout() {
       </main>
 
       <AppNotifications />
+      <AppUpdate />
       <ForcePasswordModal />
 
       <!-- VPN bar — fixed, ne déplace plus le contenu -->

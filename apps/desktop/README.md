@@ -61,6 +61,28 @@ to a draft GitHub release. Bump `version` in `src-tauri/tauri.conf.json` and
 `Cargo.toml`, then push the tag `desktop-v<version>`. The builds are not signed
 yet. The CI lints the Rust shell on every push.
 
+## Updates
+
+The app updates itself from **the instance it is connected to**, never from
+GitHub, so the promise that nothing leaves your server holds for the app too.
+
+- `desktop-release.yml` signs every bundle with the updater key and attaches a
+  `latest.json` manifest to the release.
+- When the API image is built, the CI copies the last **published** (not
+  draft) release into `apps/api/resources/desktop/`
+  (`scripts/fetch-desktop-release.sh`), in a layer of its own.
+- The instance serves it at `/api/v1/desktop/update` and
+  `/api/v1/desktop/files/<name>` (`desktop_controller.ts`), links rewritten to
+  itself.
+- The app checks a few seconds after launch and every six hours, and offers the
+  update in a corner; installing restarts it.
+
+Each file is verified against the public key in `tauri.conf.json`, and the
+signature binds the version (`requireSignedVersion`): an instance can withhold
+an update, never substitute one or roll the app back. The private key lives in
+the `TAURI_SIGNING_PRIVATE_KEY` secret; lose it and installed apps can no longer
+be updated.
+
 ## Mobile
 
 The interface is ready — the simple interface (`/simple`) is what someone who

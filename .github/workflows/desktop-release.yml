@@ -80,9 +80,25 @@ jobs:
       - name: Install (whole workspace)
         run: pnpm install --frozen-lockfile
 
+      # Every update is checked against the public key in tauri.conf.json.
+      # Built without the matching private key, a release could never be
+      # installed as an update — so refuse to build one.
+      - name: Require the updater signing key
+        shell: bash
+        env:
+          KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+        run: |
+          if [ -z "$KEY" ]; then echo "::error::TAURI_SIGNING_PRIVATE_KEY secret is not set."; exit 1; fi
+          if grep -q PASTE_THE_PUBLIC_KEY_HERE apps/desktop/src-tauri/tauri.conf.json; then
+            echo "::error::plugins.updater.pubkey in tauri.conf.json is still the placeholder."; exit 1
+          fi
+
+      # Also writes latest.json, the manifest instances mirror and serve.
       - uses: tauri-apps/tauri-action@v0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         with:
           projectPath: apps/desktop
           tauriScript: pnpm --filter desktop tauri
@@ -91,6 +107,8 @@ jobs:
           releaseName: UMBRA desktop v__VERSION__
           releaseBody: |
             Installers for the UMBRA app. It needs Tailscale installed on the machine (tailscale.com/download).
+
+            Once published, this version reaches the apps through each instance's next API image: the apps update from their own server, never from here.
 
             The builds are not signed yet: macOS asks to confirm the first launch (right click > Open), Windows SmartScreen shows "More info > Run anyway".
           releaseDraft: true

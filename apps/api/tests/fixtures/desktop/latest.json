@@ -1,0 +1,15 @@
+{
+  "version": "0.2.0",
+  "notes": "Test release",
+  "pub_date": "2026-11-30T12:00:00Z",
+  "platforms": {
+    "linux-x86_64": {
+      "signature": "c2lnbmF0dXJl",
+      "url": "https://github.com/AlecInfo/umbra/releases/download/desktop-v0.2.0/UMBRA_0.2.0_amd64.AppImage"
+    },
+    "windows-x86_64": {
+      "signature": "c2lnbmF0dXJl",
+      "url": "https://github.com/AlecInfo/umbra/releases/download/desktop-v0.2.0/UMBRA_0.2.0_x64-setup.exe"
+    }
+  }
+}

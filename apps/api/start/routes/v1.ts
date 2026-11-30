@@ -13,10 +13,16 @@ const OrgsController        = () => import('#controllers/organizations_controlle
 const NodeMembersController = () => import('#controllers/node_members_controller')
 const AdminController       = () => import('#controllers/admin_controller')
 const PlacesController      = () => import('#controllers/places_controller')
+const DesktopController     = () => import('#controllers/desktop_controller')
 
 router
   .group(() => {
     router.get('/health', async () => ({ status: 'ok' }))
+
+    // Desktop app updates. Public, like the agent binaries: the app checks
+    // before anyone signs in, and every file is signed.
+    router.get('/desktop/update', [DesktopController, 'update'])
+    router.get('/desktop/files/:file', [DesktopController, 'file'])
 
     router
       .group(() => {

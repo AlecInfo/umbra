@@ -21,6 +21,12 @@ export interface TailscaleStatus {
   backend_state: string | null
 }
 
+export interface AppUpdate {
+  version: string
+  current_version: string
+  notes: string | null
+}
+
 type Invoke = <T>(cmd: string, args?: Record<string, unknown>) => Promise<T>
 
 interface TauriWindow {
@@ -68,5 +74,13 @@ export function useDesktop() {
 
     /** Stops routing through an exit node without leaving the mesh. */
     clearExitNode: () => invoke<string>('tailscale_clear_exit_node'),
+
+    /** A newer app offered by this instance, or null. Never asks GitHub. */
+    checkUpdate: (apiBase: string) =>
+      invoke<AppUpdate | null>('app_check_update', { apiBase }),
+
+    /** Downloads, verifies the signature, installs and restarts the app. */
+    installUpdate: (apiBase: string) =>
+      invoke<void>('app_install_update', { apiBase }),
   }
 }

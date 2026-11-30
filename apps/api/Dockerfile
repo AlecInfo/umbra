@@ -23,7 +23,8 @@ COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY apps/api ./apps/api
 WORKDIR /workspace/apps/api
 RUN node --import=tsx ace.js build --ignore-ts-errors && \
-    sed -i 's/\.ts"/\.js"/g' build/package.json
+    sed -i 's/\.ts"/\.js"/g' build/package.json && \
+    rm -rf resources/desktop
 
 # --- geoip: the local files nodes are placed with (see scripts/fetch-geodata.sh) ---
 # DB-IP is published monthly. GEOIP_MONTH (YYYY-MM, passed by deploy.sh and the CI)
@@ -43,6 +44,10 @@ ENV NODE_ENV=production
 # host only downloads the layers after the first one that differs. Code first
 # meant a new 127 MB of geodata and every node_module for a one-line fix.
 COPY --from=geoip /geoip ./resources/geoip
+# The desktop app release (see desktop_controller.ts), ~100 MB that changes
+# only when an app version is published. Its own layer, and removed from the
+# resources copied below, so a code change never re-sends it.
+COPY apps/api/resources/desktop ./resources/desktop
 COPY --from=builder /workspace/apps/api/build/package.json ./package.json
 RUN npm install --omit=dev --ignore-scripts
 COPY --from=builder /workspace/apps/api/resources ./resources

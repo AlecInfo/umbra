@@ -179,6 +179,15 @@ jobs:
           UMBRA_SIGNING_KEY_B64: ${{ secrets.UMBRA_SIGNING_KEY_B64 }}
         run: ./agent/build-releases.sh
 
+      # ── Desktop app ─────────────────────────────────────────────────────
+      # The instance serves the app's updates itself (desktop_controller.ts),
+      # so the last published release goes into the image here. A release
+      # published on GitHub reaches instances with the next image.
+      - name: Mirror the desktop app release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: ./apps/api/scripts/fetch-desktop-release.sh apps/api/resources/desktop
+
       # Refreshes the GeoIP layer once a month despite the gha build cache.
       - id: month
         run: echo "value=$(date -u +%Y-%m)" >> "$GITHUB_OUTPUT"
