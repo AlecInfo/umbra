@@ -12,6 +12,10 @@ const colorMode = useColorMode()
 const isDark = computed(() => colorMode.value === 'dark')
 const { preference, setPreference } = useUiMode()
 
+const appUpdate = useAppUpdate()
+onMounted(() => appUpdate.loadVersion())
+const appStatus = computed(() => appStatusText(appUpdate, t))
+
 const displayName = computed(() => auth.user?.name || auth.user?.email?.split('@')[0] || '')
 const initial = computed(() => displayName.value.charAt(0).toUpperCase())
 
@@ -93,6 +97,31 @@ async function signOut() {
               <span class="ms-row-label">{{ t('ui_mode_reset') }}</span>
             </button>
           </template>
+        </div>
+      </div>
+
+      <!-- Application: only inside the packaged apps -->
+      <div v-if="appUpdate.available" class="ms-section">
+        <div class="ms-section-label">{{ t('app_section') }}</div>
+        <div class="ms-card">
+          <div class="ms-row">
+            <div class="ms-row-label-wrap">
+              <span class="ms-row-label">{{ t('app_version_label') }}</span>
+              <span class="ms-row-hint">{{ appStatus }}</span>
+            </div>
+          </div>
+          <div class="ms-divider" />
+          <button
+            v-if="appUpdate.update.value"
+            class="ms-row ms-row-tap"
+            :disabled="appUpdate.installing.value"
+            @click="appUpdate.install()"
+          >
+            <span class="ms-row-label">{{ appUpdate.installing.value ? t('app_update_installing') : t('app_update_install') }}</span>
+          </button>
+          <button v-else class="ms-row ms-row-tap" :disabled="appUpdate.checking.value" @click="appUpdate.check()">
+            <span class="ms-row-label">{{ appUpdate.checking.value ? t('app_update_checking') : t('app_update_check') }}</span>
+          </button>
         </div>
       </div>
 

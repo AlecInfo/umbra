@@ -10,6 +10,11 @@ const auth      = useAuthStore()
 const nodesStore = useNodesStore()
 const colorMode = useColorMode()
 const { lang, setLang, t } = useT()
+
+// The app's own version and updates, shown only inside the packaged apps.
+const appUpdate = useAppUpdate()
+onMounted(() => appUpdate.loadVersion())
+const appStatus = computed(() => appStatusText(appUpdate, t))
 const { notify } = useNotifications()
 
 
@@ -905,6 +910,26 @@ async function copyTemp() {
             </SettingRow>
             <SettingRow :label="t('ui_mode_label')" :sub="t('ui_mode_sub')">
               <SegmentedControl :model-value="uiModeValue" :options="uiModes" @update:model-value="onUiMode($event as string)" />
+            </SettingRow>
+          </div>
+        </div>
+
+        <!-- Application: only inside the packaged apps -->
+        <div v-if="appUpdate.available" id="application" class="card">
+          <div class="card-header"><div class="card-title">{{ t('app_section') }}</div></div>
+          <div class="card-body">
+            <SettingRow :label="t('app_version_label')" :sub="appStatus">
+              <button
+                v-if="appUpdate.update.value"
+                class="btn-ghost-sm"
+                :disabled="appUpdate.installing.value"
+                @click="appUpdate.install()"
+              >
+                {{ appUpdate.installing.value ? t('app_update_installing') : t('app_update_install') }}
+              </button>
+              <button v-else class="btn-ghost-sm" :disabled="appUpdate.checking.value" @click="appUpdate.check()">
+                {{ appUpdate.checking.value ? t('app_update_checking') : t('app_update_check') }}
+              </button>
             </SettingRow>
           </div>
         </div>

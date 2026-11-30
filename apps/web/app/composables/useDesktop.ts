@@ -75,6 +75,9 @@ export function useDesktop() {
     /** Stops routing through an exit node without leaving the mesh. */
     clearExitNode: () => invoke<string>('tailscale_clear_exit_node'),
 
+    /** This app's version, from its bundle. */
+    version: () => invoke<string>('plugin:app|version'),
+
     /** A newer app offered by this instance, or null. Never asks GitHub. */
     checkUpdate: (apiBase: string) =>
       invoke<AppUpdate | null>('app_check_update', { apiBase }),

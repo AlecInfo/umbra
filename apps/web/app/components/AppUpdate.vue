@@ -7,69 +7,51 @@
 | click — the app restarts, which must not happen mid-connection on its own.
 | A failed check says nothing: the next one will try again.
 */
-import type { AppUpdate } from '~/composables/useDesktop'
-
 const { t } = useT()
-const desktop = useDesktop()
-const server = useServerUrl()
+const app = useAppUpdate()
 
-const update = ref<AppUpdate | null>(null)
 const dismissed = ref(false)
-const installing = ref(false)
 const failed = ref(false)
+
+async function install() {
+  failed.value = false
+  failed.value = !(await app.install())
+}
 
 const CHECK_EVERY = 6 * 60 * 60 * 1000
 let first: ReturnType<typeof setTimeout> | null = null
 let timer: ReturnType<typeof setInterval> | null = null
 
-async function check() {
-  try {
-    update.value = await desktop.checkUpdate(server.apiBase.value)
-  } catch {
-    // Offline, or an instance older than updates: try again later.
-  }
-}
-
-async function install() {
-  installing.value = true
-  failed.value = false
-  try {
-    await desktop.installUpdate(server.apiBase.value)
-  } catch {
-    failed.value = true
-  } finally {
-    installing.value = false
-  }
-}
-
 onMounted(() => {
-  if (!desktop.available) return
+  if (!app.available) return
   // Not on the very first paint: the dashboard's own requests come first.
-  first = setTimeout(check, 4000)
-  timer = setInterval(check, CHECK_EVERY)
+  first = setTimeout(app.check, 4000)
+  timer = setInterval(app.check, CHECK_EVERY)
 })
 
 onUnmounted(() => {
   if (first) clearTimeout(first)
   if (timer) clearInterval(timer)
 })
+
+// A check asked for again (from the settings) brings a dismissed notice back.
+watch(app.update, () => { dismissed.value = false })
 </script>
 
 <template>
-  <div v-if="update && !dismissed" class="app-update" role="status">
+  <div v-if="app.update.value && !dismissed" class="app-update" role="status">
     <UIcon name="i-lucide-circle-arrow-down" class="app-update-icon" />
     <span class="app-update-text">
-      {{ failed ? t('app_update_failed') : t('app_update_available', { version: update.version }) }}
+      {{ failed ? t('app_update_failed') : t('app_update_available', { version: app.update.value.version }) }}
     </span>
-    <button class="app-update-btn" :disabled="installing" @click="install">
-      {{ installing ? t('app_update_installing') : t('app_update_install') }}
+    <button class="app-update-btn" :disabled="app.installing.value" @click="install">
+      {{ app.installing.value ? t('app_update_installing') : t('app_update_install') }}
     </button>
-    <button class="app-update-close" :aria-label="t('app_update_later')" :disabled="installing" @click="dismissed = true">
+    <button class="app-update-close" :aria-label="t('app_update_later')" :disabled="app.installing.value" @click="dismissed = true">
       <UIcon name="i-lucide-x" style="width:12px;height:12px" />
     </button>
   </div>
 </template>
-
 <style scoped>
 .app-update {
   position: fixed;
