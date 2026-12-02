@@ -7,6 +7,17 @@ definePageMeta({ layout: 'default' })
 const store = useNodesStore()
 onMounted(() => { if (!store.nodes.length) store.fetchNodes() })
 
+// Devices and today's traffic come from the session history, the same figures
+// the Connections page shows (composables/connectionStats.ts). Null until
+// loaded, or when it cannot be: a dash, never a made-up number.
+const sessions = ref<SessionTraffic[] | null>(null)
+onMounted(async () => {
+  try {
+    sessions.value = (await useApi()<{ data: SessionTraffic[] }>('/connections')).data
+  } catch { /* the tiles keep their dash */ }
+})
+const bandwidth = computed(() => sessions.value ? splitBytes(trafficToday(sessions.value)) : null)
+
 const showAddNode = ref(false)
 const { t } = useT()
 
@@ -177,14 +188,17 @@ function onCut()               { store.disconnect() }
       </div>
       <div class="stat-card">
         <div class="stat-lbl">{{ t('dash_stat_devices') }}</div>
-        <div class="stat-val"><span>{{ store.nodes.length }}</span></div>
+        <div class="stat-val"><span>{{ sessions ? distinctDevices(sessions) : t('common_dash') }}</span></div>
         <div class="stat-sub">{{ t('dash_stat_devices_sub') }}</div>
       </div>
       <div class="stat-card">
         <div class="stat-lbl">{{ t('dash_stat_bandwidth') }}</div>
         <div class="stat-val">
-          <span>1.2</span>
-          <span class="stat-suffix">GB</span>
+          <template v-if="bandwidth">
+            <span>{{ bandwidth.value }}</span>
+            <span class="stat-suffix">{{ bandwidth.unit }}</span>
+          </template>
+          <span v-else>{{ t('common_dash') }}</span>
         </div>
         <div class="stat-sub">{{ t('dash_stat_bandwidth_sub') }}</div>
       </div>

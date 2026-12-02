@@ -1713,11 +1713,15 @@ body:has(.vpn-bar) .notif-stack { bottom: 84px; }
 
 /* ─── Connection table ─────────────────────────────────── */
 .conn-table { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r); overflow: hidden; }
-.conn-table .t-head { grid-template-columns: 1.4fr 1.6fr 0.9fr 0.7fr 1fr 1fr 0.8fr; }
+/* Shared column widths: minmax(0, …) so no cell can widen its column. Each row
+   is its own grid, and a column sized by its content (a full IPv6 address)
+   shifted that one row against the others. */
+.conn-table .t-head { grid-template-columns: minmax(0,1.4fr) minmax(0,1.6fr) minmax(0,.9fr) minmax(0,.7fr) minmax(0,1fr) minmax(0,1fr) minmax(0,.8fr); gap: 0 12px; }
 
 .conn-row {
   display: grid;
-  grid-template-columns: 1.4fr 1.6fr 0.9fr 0.7fr 1fr 1fr 0.8fr;
+  grid-template-columns: minmax(0,1.4fr) minmax(0,1.6fr) minmax(0,.9fr) minmax(0,.7fr) minmax(0,1fr) minmax(0,1fr) minmax(0,.8fr);
+  gap: 0 12px;
   padding: 11px 16px;
   border-bottom: 1px solid var(--border);
   align-items: center;
@@ -1734,6 +1738,7 @@ body:has(.vpn-bar) .notif-stack { bottom: 84px; }
 
 .traffic-cell { display: flex; flex-direction: column; gap: 1px; }
 .cell-mono    { font-size: 11px; color: var(--muted); font-family: var(--font-mono); }
+.cell-clip    { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .up { color: var(--accent)  !important; }
 .dn { color: var(--accent2) !important; }
 

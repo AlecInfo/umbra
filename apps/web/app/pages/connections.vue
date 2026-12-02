@@ -81,7 +81,6 @@ const statusFilters = computed(() => [
 // sessions) because no traffic data existed to put there.
 const pluralCount = (key: string, n: number) => t(n > 1 ? `${key}_many` : `${key}_one`, { n })
 
-const isToday    = (iso: string) => new Date(iso).toDateString() === new Date().toDateString()
 const todayList  = computed(() => connections.value.filter(c => isToday(c.connectedAt)))
 const todayConns = computed(() => todayList.value.length)
 
@@ -107,11 +106,8 @@ const todayDuration = computed(() => {
 })
 
 const todayTraffic = computed(() => {
-  const total = todayList.value.reduce((sum, c) => sum + c.bytesSent + c.bytesReceived, 0)
-  if (total >= 1_073_741_824) return `${(total / 1_073_741_824).toFixed(1)} GB`
-  if (total >= 1_048_576)     return `${(total / 1_048_576).toFixed(0)} MB`
-  if (total >= 1024)          return `${(total / 1024).toFixed(0)} KB`
-  return `${total} B`
+  const { value, unit } = splitBytes(trafficToday(connections.value))
+  return `${value} ${unit}`
 })
 
 // Favourite node = the one with the most sessions, not merely the active one.
@@ -225,7 +221,7 @@ const favouriteNodeCount = computed(() =>
           <span class="cell-mono dn">↓ {{ conn.download }}</span>
         </div>
 
-        <span class="cell-mono">{{ conn.clientIp ?? t('common_dash') }}</span>
+        <span class="cell-mono cell-clip" :title="conn.clientIp ?? undefined">{{ conn.clientIp ?? t('common_dash') }}</span>
 
         <span>
           <span class="status-badge" :class="`s-${conn.status}`">
