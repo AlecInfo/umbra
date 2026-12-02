@@ -243,13 +243,26 @@ export const oidcProvider = {
   },
 }
 
+/*
+| A sign-in started by the desktop app carries the port the app listens on in
+| its state: `app.<port>.<random>`. The dashboard's callback reads it there and
+| forwards the answer to http://127.0.0.1:<port>/callback (RFC 8252), so the
+| operator declares one redirect URI for the browser and the app alike. The
+| state is still checked as a whole against the sealed flow, and the code it
+| comes with is useless without the PKCE verifier only the app holds.
+*/
+export const APP_STATE = /^app\.(\d{4,5})\./
+
 /** First leg: where to send the browser, and the sealed flow to keep. */
-export async function beginSignIn(linkUserId?: string): Promise<{ url: string; flow: string }> {
+export async function beginSignIn(
+  opts: { linkUserId?: string; appPort?: number } = {}
+): Promise<{ url: string; flow: string }> {
+  const { linkUserId, appPort } = opts
   const s = oidcSettings()
   if (!s) throw new OidcError('not_configured')
 
   const flow: Flow = {
-    state: client.randomState(),
+    state: appPort ? `app.${appPort}.${client.randomState()}` : client.randomState(),
     verifier: client.randomPKCECodeVerifier(),
     nonce: client.randomNonce(),
     ...(linkUserId ? { linkUserId } : {}),

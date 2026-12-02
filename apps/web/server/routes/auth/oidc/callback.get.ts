@@ -9,7 +9,22 @@
 import { startSession } from '../../../utils/session'
 import { FLOW_COOKIE, apiBaseFor, flowCookieOptions, forwardedHeaders } from '../../../utils/oidc'
 
+// A sign-in started by the desktop app (API: services/oidc.ts, APP_STATE).
+const APP_STATE = /^app\.(\d{4,5})\./
+
 export default defineEventHandler(async (event) => {
+  // The desktop app waits on its own loopback port and finishes the exchange
+  // itself; this browser only passes the answer along (RFC 8252). Its cookies,
+  // and any web sign-in in progress here, are left alone.
+  const state = getQuery(event).state
+  const app = typeof state === 'string' ? APP_STATE.exec(state) : null
+  if (app) {
+    const port = Number(app[1])
+    if (port >= 1024 && port <= 65535) {
+      return sendRedirect(event, `http://127.0.0.1:${port}/callback${getRequestURL(event).search}`, 302)
+    }
+  }
+
   const flow = getCookie(event, FLOW_COOKIE)
   const link = getCookie(event, `${FLOW_COOKIE}-mode`) === 'link'
   // Single use, whatever happens next.

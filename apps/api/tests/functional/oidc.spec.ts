@@ -121,6 +121,27 @@ test.group('Single sign-on (OIDC)', (group) => {
     assert.equal(linked.body().user.id, reg.body().user.id)
   })
 
+  test('the desktop app gets its loopback port in the state, and signs in with it', async ({ client, assert }) => {
+    const start = await client.post('/api/v1/auth/oidc/start').json({ appPort: 49152 })
+    start.assertStatus(200)
+    const state = new URL(start.body().url).searchParams.get('state')!
+    assert.match(state, /^app\.49152\./)
+
+    const done = await client
+      .post('/api/v1/auth/oidc/callback')
+      .header('X-Umbra-Client', 'UMBRA-App (Linux)')
+      .json({ flow: start.body().flow, query: `?code=abc&state=${state}` })
+    done.assertStatus(200)
+    assert.match(done.body().token.value, /^umbra_/)
+
+    const sessions = await client.get('/api/v1/auth/sessions').headers(auth(done.body().token.value))
+    assert.include(sessions.body().tokens.map((t: any) => t.name), 'UMBRA-App (Linux)')
+
+    // Only unprivileged ports: the answer must not be aimed at a system service.
+    const low = await client.post('/api/v1/auth/oidc/start').json({ appPort: 80 })
+    low.assertStatus(422)
+  })
+
   test('a flow that was tampered with or replayed elsewhere is refused', async ({ client, assert }) => {
     const start = await client.post('/api/v1/auth/oidc/start')
     const forged = await client

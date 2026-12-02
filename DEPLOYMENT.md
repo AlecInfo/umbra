@@ -239,7 +239,9 @@ How accounts are matched:
 is ignored while `OIDC_ISSUER_URL` is unset, so a broken setting can always be
 undone from `.env` without locking anyone out.
 
-Not yet in the desktop app: it signs in with a password.
+The desktop app offers the same button. It signs in through the system
+browser and gets the answer back on a loopback port (RFC 8252), relayed by the
+same callback: nothing more to declare on the identity server.
 
 ## Verifying a deployment
 

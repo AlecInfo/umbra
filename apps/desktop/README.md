@@ -61,6 +61,17 @@ to a draft GitHub release. Bump `version` in `src-tauri/tauri.conf.json` and
 `Cargo.toml`, then push the tag `desktop-v<version>`. The builds are not signed
 yet. The CI lints the Rust shell on every push.
 
+## Single sign-on
+
+When the instance has an identity server (OIDC, see DEPLOYMENT.md), the app
+signs in through the **system browser**, never an embedded page (RFC 8252):
+that is where people are already signed in and where their password manager
+is. `src/sso.rs` opens a one-shot listener on `127.0.0.1`, the instance puts
+its port in the OIDC state, and the dashboard's callback forwards the answer
+there. The app then finishes the exchange with the PKCE verifier it kept in
+memory. The browser is opened with the system's own tool (`xdg-open`, `open`,
+the Windows URL handler), with no extra dependency.
+
 ## Updates
 
 The app updates itself from **the instance it is connected to**, never from

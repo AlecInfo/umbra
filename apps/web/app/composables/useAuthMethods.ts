@@ -3,9 +3,7 @@
 | (single sign-on, OIDC), or both. Asked once, shared by the login and
 | registration pages.
 |
-| Single sign-on is a web flow for now: its two legs run on the dashboard's
-| own server (server/routes/auth/oidc), which the packaged apps do not have.
-| There the button is not offered.
+| The button works on the web and in the app alike: see useSsoSignIn().
 */
 export interface AuthMethods {
   password: boolean
@@ -20,13 +18,7 @@ export function useAuthMethods() {
     if (loaded.value) return
     try {
       const res = await useApi()<AuthMethods>('/auth/methods')
-      methods.value = {
-        password: res.password,
-        sso: isDesktopApp() ? null : res.sso,
-      }
-      // Passwords switched off but no way to use SSO here (the apps): showing
-      // the form at least says why it fails, an empty page would not.
-      if (!methods.value.sso) methods.value.password = true
+      methods.value = { password: res.password, sso: res.sso }
       loaded.value = true
     } catch { /* an older API without the route: passwords only */ }
   }

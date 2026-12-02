@@ -138,10 +138,18 @@ async function savePassword() {
 }
 
 // Single sign-on: attach this account to the instance's identity server, so
-// it can sign in there. Linking runs on the dashboard's server (a plain link
-// to /auth/oidc/start), which the packaged apps do not have.
+// it can sign in there. On the web the dashboard's server runs it (a plain
+// link to /auth/oidc/start?link=1); in the app, the system browser does.
 const route = useRoute()
-const ssoLinkable = computed(() => !!auth.sso && !isDesktopApp())
+const { start: startSso, error: ssoError } = useSsoSignIn()
+async function linkSso() {
+  const name = auth.sso?.name ?? 'SSO'
+  if (await startSso('link', name)) {
+    notify({ title: t('settings_sso_linked_notif', { name }), type: 'success' })
+  } else if (ssoError.value) {
+    notify({ title: ssoError.value, type: 'error' })
+  }
+}
 const unlinkingSso = ref(false)
 async function unlinkSso() {
   if (unlinkingSso.value) return
@@ -1025,7 +1033,7 @@ async function copyTemp() {
                 :disabled="unlinkingSso"
                 @click="unlinkSso"
               >{{ t('settings_sso_unlink') }}</button>
-              <a v-else-if="!auth.sso.linked && ssoLinkable" href="/auth/oidc/start?link=1" class="btn-ghost-sm">
+              <a v-else-if="!auth.sso.linked" href="/auth/oidc/start?link=1" class="btn-ghost-sm" @click.prevent="linkSso">
                 {{ t('settings_sso_link') }}
               </a>
             </SettingRow>

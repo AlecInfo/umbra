@@ -112,6 +112,15 @@ export const useAuthStore = defineStore('auth', () => {
     mustChangePassword.value = false
   }
 
+  /** A session obtained some other way (single sign-on in the app). */
+  function adopt(value: string, signedInUser: ApiUser) {
+    clearAccountState()
+    if (appMode) token.value = value
+    sessionKnown.value = true
+    user.value = signedInUser
+    mustChangePassword.value = false
+  }
+
   async function logout() {
     if (isAuthenticated.value) {
       try {
@@ -160,5 +169,5 @@ export const useAuthStore = defineStore('auth', () => {
     }
   }
 
-  return { token, user, mustChangePassword, mailEnabled, hasPassword, sso, isAuthenticated, isOperator, login, register, logout, forget, fetchMe, authHeaders }
+  return { token, user, mustChangePassword, mailEnabled, hasPassword, sso, isAuthenticated, isOperator, login, register, adopt, logout, forget, fetchMe, authHeaders }
 })

@@ -102,5 +102,14 @@ export function useDesktop() {
     /** Downloads, verifies the signature, installs and restarts the app. */
     installUpdate: (apiBase: string) =>
       invoke<void>('app_install_update', { apiBase }),
+
+    /** Single sign-on (src-tauri/src/sso.rs): opens the loopback listener. */
+    ssoListen: () => invoke<number>('sso_listen'),
+
+    /** Opens the identity server in the browser; resolves with the callback's query. */
+    ssoWait: (port: number, url: string) => invoke<string>('sso_wait', { port, url }),
+
+    /** Gives up on the sign-in in progress. */
+    ssoCancel: () => invoke<void>('sso_cancel'),
   }
 }

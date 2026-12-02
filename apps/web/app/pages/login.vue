@@ -23,6 +23,14 @@ onMounted(() => {
 // Passwords, the instance's identity server, or both (useAuthMethods).
 const route = useRoute()
 const { methods, load: loadMethods } = useAuthMethods()
+
+// On the web this navigates away; in the app it waits for the browser and
+// signs in here (useSsoSignIn).
+const { start: startSso, cancel: cancelSso, waiting: ssoWaiting, error: ssoError } = useSsoSignIn()
+async function ssoSignIn() {
+  if (await startSso('login', methods.value.sso?.name ?? 'SSO')) await navigateTo('/')
+}
+watch(ssoError, (message) => { if (message) error.value = message })
 onMounted(async () => {
   await loadMethods()
   const sso = ssoErrorText(route.query.oidc_error, t, methods.value.sso?.name ?? 'SSO')
@@ -111,12 +119,18 @@ async function login() {
 
         <!-- A plain link, not navigateTo: it is a server route that leaves for
              the identity server. -->
+        <div v-if="methods.sso && ssoWaiting" class="btn-sso waiting" :class="{ only: !methods.password }">
+          <span class="loading-dots">···</span>
+          {{ t('auth_sso_waiting') }}
+          <button class="form-link sso-cancel" @click="cancelSso">{{ t('auth_sso_cancel') }}</button>
+        </div>
         <a
-          v-if="methods.sso"
+          v-else-if="methods.sso"
           href="/auth/oidc/start"
           class="btn-sso"
           :class="{ only: !methods.password }"
           :aria-label="t('auth_sso_btn', { name: methods.sso.name })"
+          @click.prevent="ssoSignIn"
         >
           <!-- Logo and name only: next to the password form, that reads as
                the other way in. The full sentence stays for screen readers. -->

@@ -23,6 +23,13 @@ import {
 | cookie like after a password login.
 */
 
+// The desktop app's loopback port (services/oidc.ts, APP_STATE).
+const startValidator = vine.compile(
+  vine.object({
+    appPort: vine.number().withoutDecimals().range([1024, 65535]).optional(),
+  })
+)
+
 const callbackValidator = vine.compile(
   vine.object({
     flow: vine.string().maxLength(4096),
@@ -48,18 +55,20 @@ export default class OidcController {
     }
   }
 
-  async start({ response }: HttpContext) {
+  async start({ request, response }: HttpContext) {
+    const { appPort } = await request.validateUsing(startValidator)
     try {
-      return await beginSignIn()
+      return await beginSignIn({ appPort })
     } catch (err) {
       return refuse(response, err)
     }
   }
 
   /** Same, for a signed-in account attaching its identity. */
-  async linkStart({ auth, response }: HttpContext) {
+  async linkStart({ auth, request, response }: HttpContext) {
+    const { appPort } = await request.validateUsing(startValidator)
     try {
-      return await beginSignIn(auth.getUserOrFail().id)
+      return await beginSignIn({ linkUserId: auth.getUserOrFail().id, appPort })
     } catch (err) {
       return refuse(response, err)
     }
