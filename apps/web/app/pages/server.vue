@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import { useAuthStore } from '~/stores/auth'
+import { useNodesStore } from '~/stores/nodes'
+
 /*
 | First screen of the packaged apps, and the only one the web never shows.
 |
@@ -32,6 +35,13 @@ async function submit() {
   try {
     const res = await fetch(`${base}/health`)
     if (!res.ok) throw new Error(String(res.status))
+    // A session belongs to the server that issued it: switching instance must
+    // not carry it over (the token now survives restarts, see stores/auth.ts).
+    if (base !== server.stored.value) {
+      const auth = useAuthStore()
+      auth.forget()
+      useNodesStore().reset()
+    }
     server.stored.value = base
     await navigateTo('/login')
   } catch {

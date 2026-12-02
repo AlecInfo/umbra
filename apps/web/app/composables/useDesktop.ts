@@ -51,6 +51,23 @@ export function isDesktopApp(): boolean {
   return bridge() !== null
 }
 
+/*
+| How the app names itself to the instance when it signs in. The webview's own
+| user-agent says little (WebKitGTK reads as Safari, and the session name keeps
+| only its first 100 characters, which then read as just "Linux"), so the
+| sessions list could not tell the app from a browser.
+*/
+export function appClientHeaders(): Record<string, string> | undefined {
+  if (!isDesktopApp()) return undefined
+  const ua = navigator.userAgent
+  const os = /Windows/.test(ua) ? 'Windows'
+    : /Mac OS X/.test(ua) ? 'macOS'
+    : /Android/.test(ua) ? 'Android'
+    : /iPhone|iPad/.test(ua) ? 'iOS'
+    : 'Linux'
+  return { 'X-Umbra-Client': `UMBRA-App (${os})` }
+}
+
 export function useDesktop() {
   function invoke<T>(cmd: string, args?: Record<string, unknown>): Promise<T> {
     const call = bridge()

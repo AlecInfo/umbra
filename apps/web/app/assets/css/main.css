@@ -1245,6 +1245,42 @@ body:has(.vpn-bar) .notif-stack { bottom: 84px; }
 @media (hover: hover) and (pointer: fine) { .btn-submit:hover    { filter: brightness(1.08); } }
 .btn-submit:disabled { opacity: .4; cursor: not-allowed; }
 
+/* Single sign-on: the instance's identity server, next to (or instead of) the
+   password form. Quieter than the submit button when both are there. */
+.btn-sso {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  padding: 11px 10px;
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: var(--r);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text);
+  text-decoration: none;
+  cursor: pointer;
+  transition: border-color .15s;
+  margin-bottom: 20px;
+}
+@media (hover: hover) and (pointer: fine) { .btn-sso:hover { border-color: var(--muted); } }
+.btn-sso.only { border-color: var(--text); }
+
+.auth-or {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 10px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  margin: -6px 0 20px;
+}
+.auth-or::before, .auth-or::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
 .error-msg {
   font-size: 11px;
   color: var(--offline);
@@ -1878,6 +1914,7 @@ body:has(.vpn-bar) .notif-stack { bottom: 84px; }
 
 .btn-ghost-sm  { display: inline-flex; align-items: center; padding: 5px 11px; border-radius: var(--r); font-family: var(--font-mono); font-size: 10px; cursor: pointer; background: transparent; border: 1px solid var(--border2); color: var(--muted); white-space: nowrap; transition: color .15s, background-color .15s, border-color .15s, opacity .15s; }
 @media (hover: hover) and (pointer: fine) { .btn-ghost-sm:hover { border-color: var(--text); color: var(--text); } }
+a.btn-ghost-sm { text-decoration: none; }
 
 .btn-accent-sm { display: inline-flex; align-items: center; padding: 5px 11px; border-radius: var(--r); font-family: var(--font-mono); font-size: 10px; cursor: pointer; border: none; background: var(--accent); color: var(--bg); font-weight: 600; white-space: nowrap; transition: filter .15s; }
 @media (hover: hover) and (pointer: fine) { .btn-accent-sm:hover    { filter: brightness(1.08); } }

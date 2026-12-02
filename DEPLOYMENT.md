@@ -202,8 +202,44 @@ strands every deployed agent.
 | `CLOUDFLARE_TUNNEL_TOKEN` | Tunnel for web + API. Never for Headscale. |
 | `DB_PASSWORD` | Set it **before** the first deploy — postgres bakes it in at volume init. |
 | `SMTP_HOST` and friends | Optional. Without them nothing is mailed and invitation tokens and temporary passwords are returned to the caller instead — a self-hosted instance with no mail server stays usable. |
-| `WEB_PUBLIC_URL` | Where the links in those emails point. |
+| `WEB_PUBLIC_URL` | Where the links in those emails point, and the base of the single sign-on redirect URI. |
+| `OIDC_*` | Optional single sign-on. See [Single sign-on](#single-sign-on-oidc). |
 | `APP_KEY` | Required. `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"` |
+
+## Single sign-on (OIDC)
+
+Optional. People sign in through the identity server the homelab already runs
+(Authentik, Keycloak, Authelia, Zitadel, Pocket ID…) instead of, or next to, a
+password. The only traffic this adds goes from the API to that server.
+
+1. On the identity server, create an OpenID Connect application:
+   confidential client, authorization code flow, scopes `openid profile email`,
+   redirect URI **`<WEB_PUBLIC_URL>/auth/oidc/callback`** (the dashboard's
+   address, not the API's). The client secret is sent with HTTP Basic, unless
+   the server announces it only accepts it in the request body.
+2. In `.env`: `OIDC_ISSUER_URL` (the issuer, as its
+   `.well-known/openid-configuration` states it — trailing slash or not, both
+   are tried), `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET`, and `OIDC_DISPLAY_NAME`
+   for the button. Its logo is guessed (Authentik, Keycloak, Authelia…) or set
+   with `OIDC_ICON` (`none` for a plain key). Then `./deploy.sh`.
+3. The login page now offers "Sign in with <name>".
+
+How accounts are matched:
+- An account is tied to the identity server's own id for the person (issuer +
+  subject), never to the email, which the person may change there.
+- The first time, an existing UMBRA account with the same email is attached —
+  only if the identity server marks the email verified. Otherwise the person
+  signs in with their password and links it from Settings › Security.
+- Someone unknown gets a new account if `OIDC_AUTO_REGISTER` is on (default)
+  and the instance's registration mode allows it (invite-only: an invitation
+  for that verified email). The first account of an instance is its operator,
+  however it signed up.
+
+`OIDC_DISABLE_PASSWORD_LOGIN=true` leaves single sign-on as the only way in. It
+is ignored while `OIDC_ISSUER_URL` is unset, so a broken setting can always be
+undone from `.env` without locking anyone out.
+
+Not yet in the desktop app: it signs in with a password.
 
 ## Verifying a deployment
 

@@ -20,6 +20,15 @@ onMounted(() => {
   try { serverHost.value = base ? new URL(base).host : null } catch { serverHost.value = null }
 })
 
+// Passwords, the instance's identity server, or both (useAuthMethods).
+const route = useRoute()
+const { methods, load: loadMethods } = useAuthMethods()
+onMounted(async () => {
+  await loadMethods()
+  const sso = ssoErrorText(route.query.oidc_error, t, methods.value.sso?.name ?? 'SSO')
+  if (sso) error.value = sso
+})
+
 const email    = ref('')
 const password = ref('')
 const showPwd  = ref(false)
@@ -100,8 +109,23 @@ async function login() {
         <div class="form-logo">UMBRA<span class="accent">.</span></div>
         <div class="form-sub">{{ t('auth_login_title') }}</div>
 
+        <!-- A plain link, not navigateTo: it is a server route that leaves for
+             the identity server. -->
+        <a
+          v-if="methods.sso"
+          href="/auth/oidc/start"
+          class="btn-sso"
+          :class="{ only: !methods.password }"
+          :aria-label="t('auth_sso_btn', { name: methods.sso.name })"
+        >
+          <!-- Logo and name only: next to the password form, that reads as
+               the other way in. The full sentence stays for screen readers. -->
+          <SsoLogo :icon="methods.sso.icon" />
+          {{ methods.sso.name }}
+        </a>
+        <div v-if="methods.sso && methods.password" class="auth-or">{{ t('auth_or') }}</div>
 
-        <div class="form-fields">
+        <div v-if="methods.password" class="form-fields">
           <div class="form-group">
             <label class="form-label">{{ t('auth_email') }}</label>
             <input v-model="email" class="form-input" type="email" :placeholder="t('auth_email_ph')" />
@@ -133,12 +157,12 @@ async function login() {
         </div>
         <div v-else-if="error" class="error-msg">{{ error }}</div>
 
-        <button class="btn-submit" :disabled="loading" @click="login">
+        <button v-if="methods.password" class="btn-submit" :disabled="loading" @click="login">
           <span v-if="!loading">{{ t('auth_login_btn') }}</span>
           <span v-else class="loading-dots">···</span>
         </button>
 
-        <div class="form-footer">
+        <div v-if="methods.password" class="form-footer">
           {{ t('auth_no_account') }}
           <NuxtLink to="/register" class="form-link">{{ t('auth_register_link') }}</NuxtLink>
         </div>

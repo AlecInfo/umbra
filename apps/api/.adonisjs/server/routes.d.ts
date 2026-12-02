@@ -4,8 +4,13 @@ type ParamValue = string | number | bigint | boolean
 
 export type ScannedRoutes = {
   ALL: {
+    'desktop.update': { paramsTuple?: []; params?: {} }
+    'desktop.file': { paramsTuple: [ParamValue]; params: {'file': ParamValue} }
     'auth.register': { paramsTuple?: []; params?: {} }
     'auth.login': { paramsTuple?: []; params?: {} }
+    'oidc.methods': { paramsTuple?: []; params?: {} }
+    'oidc.start': { paramsTuple?: []; params?: {} }
+    'oidc.callback': { paramsTuple?: []; params?: {} }
     'auth.logout': { paramsTuple?: []; params?: {} }
     'auth.me': { paramsTuple?: []; params?: {} }
     'auth.update_profile': { paramsTuple?: []; params?: {} }
@@ -14,6 +19,8 @@ export type ScannedRoutes = {
     'auth.revoke_session': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'auth.login_logs': { paramsTuple?: []; params?: {} }
     'auth.delete_account': { paramsTuple?: []; params?: {} }
+    'oidc.link_start': { paramsTuple?: []; params?: {} }
+    'oidc.unlink': { paramsTuple?: []; params?: {} }
     'nodes.index': { paramsTuple?: []; params?: {} }
     'nodes.store': { paramsTuple?: []; params?: {} }
     'nodes.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
@@ -24,6 +31,8 @@ export type ScannedRoutes = {
     'nodes.activity': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'nodes.enroll_token': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'nodes.transfer': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'places.search': { paramsTuple?: []; params?: {} }
+    'places.nearest': { paramsTuple?: []; params?: {} }
     'node_members.index': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'node_members.store': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'node_members.update': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'memberId': ParamValue} }
@@ -47,6 +56,7 @@ export type ScannedRoutes = {
     'orgs.invitations': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'orgs.invite': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'orgs.revoke_invitation': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'invitationId': ParamValue} }
+    'connect.status': { paramsTuple?: []; params?: {} }
     'connect.connect': { paramsTuple?: []; params?: {} }
     'connect.disconnect': { paramsTuple?: []; params?: {} }
     'admin.overview': { paramsTuple?: []; params?: {} }
@@ -68,6 +78,9 @@ export type ScannedRoutes = {
     'agent.heartbeat': { paramsTuple?: []; params?: {} }
   }
   GET: {
+    'desktop.update': { paramsTuple?: []; params?: {} }
+    'desktop.file': { paramsTuple: [ParamValue]; params: {'file': ParamValue} }
+    'oidc.methods': { paramsTuple?: []; params?: {} }
     'auth.me': { paramsTuple?: []; params?: {} }
     'auth.sessions': { paramsTuple?: []; params?: {} }
     'auth.login_logs': { paramsTuple?: []; params?: {} }
@@ -76,6 +89,8 @@ export type ScannedRoutes = {
     'nodes.metrics': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'nodes.peers': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'nodes.activity': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'places.search': { paramsTuple?: []; params?: {} }
+    'places.nearest': { paramsTuple?: []; params?: {} }
     'node_members.index': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'api_keys.index': { paramsTuple?: []; params?: {} }
     'alerts.index': { paramsTuple?: []; params?: {} }
@@ -85,6 +100,7 @@ export type ScannedRoutes = {
     'orgs.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'orgs.members': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'orgs.invitations': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'connect.status': { paramsTuple?: []; params?: {} }
     'admin.overview': { paramsTuple?: []; params?: {} }
     'admin.users': { paramsTuple?: []; params?: {} }
     'admin.orgs': { paramsTuple?: []; params?: {} }
@@ -92,6 +108,9 @@ export type ScannedRoutes = {
     'agent.version': { paramsTuple?: []; params?: {} }
   }
   HEAD: {
+    'desktop.update': { paramsTuple?: []; params?: {} }
+    'desktop.file': { paramsTuple: [ParamValue]; params: {'file': ParamValue} }
+    'oidc.methods': { paramsTuple?: []; params?: {} }
     'auth.me': { paramsTuple?: []; params?: {} }
     'auth.sessions': { paramsTuple?: []; params?: {} }
     'auth.login_logs': { paramsTuple?: []; params?: {} }
@@ -100,6 +119,8 @@ export type ScannedRoutes = {
     'nodes.metrics': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'nodes.peers': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'nodes.activity': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'places.search': { paramsTuple?: []; params?: {} }
+    'places.nearest': { paramsTuple?: []; params?: {} }
     'node_members.index': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'api_keys.index': { paramsTuple?: []; params?: {} }
     'alerts.index': { paramsTuple?: []; params?: {} }
@@ -109,6 +130,7 @@ export type ScannedRoutes = {
     'orgs.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'orgs.members': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'orgs.invitations': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'connect.status': { paramsTuple?: []; params?: {} }
     'admin.overview': { paramsTuple?: []; params?: {} }
     'admin.users': { paramsTuple?: []; params?: {} }
     'admin.orgs': { paramsTuple?: []; params?: {} }
@@ -118,8 +140,11 @@ export type ScannedRoutes = {
   POST: {
     'auth.register': { paramsTuple?: []; params?: {} }
     'auth.login': { paramsTuple?: []; params?: {} }
+    'oidc.start': { paramsTuple?: []; params?: {} }
+    'oidc.callback': { paramsTuple?: []; params?: {} }
     'auth.logout': { paramsTuple?: []; params?: {} }
     'auth.change_password': { paramsTuple?: []; params?: {} }
+    'oidc.link_start': { paramsTuple?: []; params?: {} }
     'nodes.store': { paramsTuple?: []; params?: {} }
     'nodes.enroll_token': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'nodes.transfer': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
@@ -150,6 +175,7 @@ export type ScannedRoutes = {
   DELETE: {
     'auth.revoke_session': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'auth.delete_account': { paramsTuple?: []; params?: {} }
+    'oidc.unlink': { paramsTuple?: []; params?: {} }
     'nodes.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'node_members.destroy': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'memberId': ParamValue} }
     'api_keys.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }

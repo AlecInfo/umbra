@@ -7,6 +7,10 @@ const colorMode = useColorMode()
 const auth = useAuthStore()
 const { t } = useT()
 
+// Signing in through the identity server creates the account too.
+const { methods, load: loadMethods } = useAuthMethods()
+onMounted(loadMethods)
+
 const username = ref('')
 const email    = ref('')
 const password = ref('')
@@ -94,8 +98,22 @@ async function register() {
         <div class="form-logo">UMBRA<span class="accent">.</span></div>
         <div class="form-sub">{{ t('auth_register_title') }}</div>
 
+        <a
+          v-if="methods.sso"
+          href="/auth/oidc/start"
+          class="btn-sso"
+          :class="{ only: !methods.password }"
+          :aria-label="t('auth_sso_btn', { name: methods.sso.name })"
+        >
+          <!-- Logo and name only: next to the password form, that reads as
+               the other way in. The full sentence stays for screen readers. -->
+          <SsoLogo :icon="methods.sso.icon" />
+          {{ methods.sso.name }}
+        </a>
+        <div v-if="methods.sso && methods.password" class="auth-or">{{ t('auth_or') }}</div>
 
-        <div class="form-fields">
+
+        <div v-if="methods.password" class="form-fields">
           <div class="form-group">
             <label class="form-label">{{ t('auth_username') }}</label>
             <input v-model="username" class="form-input" :placeholder="t('auth_username_ph')" />
@@ -152,7 +170,7 @@ async function register() {
 
         <div v-if="error" class="error-msg">{{ error }}</div>
 
-        <button class="btn-submit" :disabled="loading || !canSubmit" @click="register">
+        <button v-if="methods.password" class="btn-submit" :disabled="loading || !canSubmit" @click="register">
           <span v-if="!loading">{{ t('auth_register_btn') }}</span>
           <span v-else class="loading-dots">···</span>
         </button>

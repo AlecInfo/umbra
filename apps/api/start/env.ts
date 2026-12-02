@@ -34,4 +34,17 @@ export default await Env.create(new URL('../', import.meta.url), {
   // The GeoNames places a location is searched in; empty turns search off.
   // Defaults to resources/geoip/places.tsv. See app/services/places.ts.
   GEO_PLACES_PATH: Env.schema.string.optional(),
+
+  // Single sign-on through the instance's own identity server. All optional;
+  // with no OIDC_ISSUER_URL the login page offers passwords only.
+  // See app/services/oidc.ts.
+  OIDC_ISSUER_URL: Env.schema.string.optional(),
+  OIDC_CLIENT_ID: Env.schema.string.optional(),
+  OIDC_CLIENT_SECRET: Env.schema.string.optional(),
+  OIDC_DISPLAY_NAME: Env.schema.string.optional(),
+  OIDC_ICON: Env.schema.string.optional(),
+  OIDC_SCOPES: Env.schema.string.optional(),
+  OIDC_REDIRECT_URL: Env.schema.string.optional(),
+  OIDC_AUTO_REGISTER: Env.schema.boolean.optional(),
+  OIDC_DISABLE_PASSWORD_LOGIN: Env.schema.boolean.optional(),
 })

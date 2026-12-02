@@ -137,6 +137,38 @@ async function savePassword() {
   }
 }
 
+// Single sign-on: attach this account to the instance's identity server, so
+// it can sign in there. Linking runs on the dashboard's server (a plain link
+// to /auth/oidc/start), which the packaged apps do not have.
+const route = useRoute()
+const ssoLinkable = computed(() => !!auth.sso && !isDesktopApp())
+const unlinkingSso = ref(false)
+async function unlinkSso() {
+  if (unlinkingSso.value) return
+  unlinkingSso.value = true
+  try {
+    await useApi()('/auth/oidc/link', { method: 'DELETE' })
+    await auth.fetchMe()
+    notify({ title: t('settings_sso_unlinked_notif', { name: auth.sso?.name ?? 'SSO' }), type: 'success' })
+  } catch (e: any) {
+    notify({ title: e?.data?.message || t('auth_sso_err_failed', { name: auth.sso?.name ?? 'SSO' }), type: 'error' })
+  } finally {
+    unlinkingSso.value = false
+  }
+}
+// Back from the identity server after a link attempt.
+onMounted(async () => {
+  const name = auth.sso?.name ?? 'SSO'
+  if (route.query.oidc === 'linked') {
+    await auth.fetchMe()
+    notify({ title: t('settings_sso_linked_notif', { name: auth.sso?.name ?? name }), type: 'success' })
+  } else {
+    const err = ssoErrorText(route.query.oidc_error, t, name)
+    if (err) notify({ title: err, type: 'error' })
+  }
+  if (route.query.oidc || route.query.oidc_error) await navigateTo({ query: {} }, { replace: true })
+})
+
 // Upgrade modal
 
 // Sessions (real API)
@@ -210,6 +242,8 @@ function relativeTime(iso: string | null): string {
 
 function parseSessionLabel(ua: string): string {
   if (!ua || ua === 'login' || ua === 'register') return ua === 'register' ? t('common_label_register') : t('common_label_session')
+  const app = /^UMBRA-App \((\w+)\)/.exec(ua)
+  if (app) return `${t('sessions_app')} ${t('sessions_on')} ${app[1]}`
   if (/^curl\//i.test(ua)) return ua.split(' ')[0] || 'curl'
   if (/Postman/i.test(ua)) return 'Postman'
   if (/Insomnia/i.test(ua)) return 'Insomnia'
@@ -946,7 +980,7 @@ async function copyTemp() {
             <SettingRow :label="t('settings_account_email')" :sub="auth.user?.email || t('common_dash')">
               <span style="font-size:10px;color:var(--muted)">{{ t('common_soon') }}</span>
             </SettingRow>
-            <SettingRow :label="t('settings_account_password')" :sub="t('settings_account_password_sub')">
+            <SettingRow v-if="auth.hasPassword" :label="t('settings_account_password')" :sub="t('settings_account_password_sub')">
               <button class="btn-ghost-sm" @click="showEditPwd = true">{{ t('common_edit') }}</button>
             </SettingRow>
           </div>
@@ -977,6 +1011,23 @@ async function copyTemp() {
           <div class="card-body">
             <SettingRow :label="t('settings_2fa_label')" :sub="t('settings_2fa_sub')">
               <span style="font-size:10px;color:var(--muted)">{{ t('common_soon') }}</span>
+            </SettingRow>
+            <SettingRow
+              v-if="auth.sso"
+              :label="t('settings_sso_label', { name: auth.sso.name })"
+              :sub="auth.sso.linked
+                ? t('settings_sso_linked', { email: auth.sso.email || t('common_dash') })
+                : t('settings_sso_unlinked')"
+            >
+              <button
+                v-if="auth.sso.linked && auth.hasPassword"
+                class="btn-ghost-sm"
+                :disabled="unlinkingSso"
+                @click="unlinkSso"
+              >{{ t('settings_sso_unlink') }}</button>
+              <a v-else-if="!auth.sso.linked && ssoLinkable" href="/auth/oidc/start?link=1" class="btn-ghost-sm">
+                {{ t('settings_sso_link') }}
+              </a>
             </SettingRow>
             <SettingRow :label="t('settings_sessions_label')" :sub="t('settings_sessions_sub')">
               <button class="btn-ghost-sm" @click="openSessions">{{ t('common_manage') }}</button>
@@ -1242,6 +1293,9 @@ async function copyTemp() {
             </SettingRow>
             <SettingRow label="GeoNames" :sub="t('settings_credits_geonames')">
               <a class="btn-ghost-sm" href="https://www.geonames.org" target="_blank" rel="noopener">geonames.org</a>
+            </SettingRow>
+            <SettingRow label="Devicon · Simple Icons" :sub="t('settings_credits_logos')">
+              <a class="btn-ghost-sm" href="https://devicon.dev" target="_blank" rel="noopener">devicon.dev</a>
             </SettingRow>
           </div>
         </div>

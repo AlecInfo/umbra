@@ -8,6 +8,8 @@ import Invitation from '#models/invitation'
 import { getInstanceSettings, isFirstAccount } from '#services/instance'
 import AuditLog from '#models/audit_log'
 import { headscaleClient, tenantForOwner } from '#services/headscale_client'
+import { oidcSettings, passwordLoginEnabled } from '#services/oidc'
+import UserIdentity from '#models/user_identity'
 import {
   registerValidator,
   loginValidator,
@@ -15,8 +17,24 @@ import {
   changePasswordValidator,
 } from '#validators/auth'
 
+/*
+| What a session and a login log entry are named after. The UMBRA apps say what
+| they are in X-Umbra-Client (their webview's user-agent reads as a browser);
+| anything else is named after its user-agent. The header is only taken in its
+| exact expected shape, so it cannot be used to write arbitrary text there.
+*/
+export function clientLabel(request: HttpContext['request'], max: number): string | null {
+  const app = request.header('x-umbra-client')
+  if (app && /^UMBRA-App \([A-Za-z]{2,10}\)$/.test(app)) return app
+  return request.header('user-agent')?.slice(0, max) ?? null
+}
+
 export default class AuthController {
   async register({ request, response }: HttpContext) {
+    // The operator switched passwords off in favour of single sign-on.
+    if (!passwordLoginEnabled()) {
+      return response.forbidden({ code: 'password_disabled', message: 'Connexion par mot de passe désactivée' })
+    }
     const payload = await request.validateUsing(registerValidator)
 
     const existing = await User.findBy('email', payload.email)
@@ -76,6 +94,9 @@ export default class AuthController {
   }
 
   async login({ request, response }: HttpContext) {
+    if (!passwordLoginEnabled()) {
+      return response.forbidden({ code: 'password_disabled', message: 'Connexion par mot de passe désactivée' })
+    }
     const { email, password } = await request.validateUsing(loginValidator)
 
     const user = await User.verifyCredentials(email, password)
@@ -84,7 +105,7 @@ export default class AuthController {
     }
 
     const token = await User.accessTokens.create(user, ['*'], {
-      name: request.header('user-agent')?.slice(0, 100) ?? 'login',
+      name: clientLabel(request, 100) ?? 'login',
       expiresIn: '30 days',
     })
 
@@ -97,7 +118,7 @@ export default class AuthController {
       oldValue:     null,
       newValue:     null,
       ipAddress:    request.ip(),
-      userAgent:    request.header('user-agent')?.slice(0, 200) ?? null,
+      userAgent:    clientLabel(request, 200),
     })
 
     return {
@@ -124,7 +145,7 @@ export default class AuthController {
       oldValue:     null,
       newValue:     null,
       ipAddress:    request.ip(),
-      userAgent:    request.header('user-agent')?.slice(0, 200) ?? null,
+      userAgent:    clientLabel(request, 200),
     })
     if (token) {
       await User.accessTokens.delete(user, token.identifier)
@@ -134,12 +155,18 @@ export default class AuthController {
 
   async me({ auth }: HttpContext) {
     const user = auth.getUserOrFail()
+    const sso = oidcSettings()
+    const identity = sso ? await UserIdentity.findBy('user_id', user.id) : null
     return {
       user: user.serialize(),
       mustChangePassword: user.mustChangePassword,
       // Whether this server can send email at all — the notification settings
       // say so instead of offering toggles that would never deliver anything.
       mailEnabled: isMailConfigured(),
+      // An account reached only through single sign-on has no password to
+      // change, and must not be able to cut its only way in.
+      hasPassword: user.passwordHash !== null,
+      sso: sso ? { name: sso.displayName, icon: sso.icon, linked: identity !== null, email: identity?.email ?? null } : null,
     }
   }
 

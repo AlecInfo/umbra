@@ -14,6 +14,7 @@ const NodeMembersController = () => import('#controllers/node_members_controller
 const AdminController       = () => import('#controllers/admin_controller')
 const PlacesController      = () => import('#controllers/places_controller')
 const DesktopController     = () => import('#controllers/desktop_controller')
+const OidcController        = () => import('#controllers/oidc_controller')
 
 router
   .group(() => {
@@ -29,6 +30,12 @@ router
         router.post('/register', [AuthController, 'register']).use(registerThrottle)
         router.post('/login', [AuthController, 'login']).use(loginThrottle)
 
+        // Single sign-on (services/oidc.ts). Called by the dashboard's server,
+        // which holds the sealed flow in a cookie between the two legs.
+        router.get('/methods', [OidcController, 'methods'])
+        router.post('/oidc/start', [OidcController, 'start']).use(loginThrottle)
+        router.post('/oidc/callback', [OidcController, 'callback']).use(loginThrottle)
+
         router
           .group(() => {
             router.post('/logout', [AuthController, 'logout'])
@@ -39,6 +46,8 @@ router
             router.delete('/sessions/:id', [AuthController, 'revokeSession'])
             router.get('/login-logs', [AuthController, 'loginLogs'])
             router.delete('/account', [AuthController, 'deleteAccount'])
+            router.post('/oidc/link', [OidcController, 'linkStart'])
+            router.delete('/oidc/link', [OidcController, 'unlink'])
           })
           .use(middleware.auth())
       })
