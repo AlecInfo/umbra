@@ -1,4 +1,5 @@
 import { test } from '@japa/runner'
+import { DateTime } from 'luxon'
 import ConnectionLog from '#models/connection_log'
 import Node from '#models/node'
 import NodePeerStat from '#models/node_peer_stat'
@@ -167,6 +168,106 @@ test.group('Connection traffic', () => {
 
       assert.isNull(log.deviceId)
       assert.equal(Number(log.bytesSent), 0)
+    } finally {
+      restore()
+    }
+  })
+})
+/*
+| Sessions nothing else would close (services/connection_traffic.ts,
+| closeIfGone): one whose command never ran, one whose machine went away.
+*/
+test.group('Connection traffic: sessions that ended on their own', () => {
+  async function aged(client: any, minutesAgo: number) {
+    const { nodeId, log } = await setupSession(client)
+    log.connectedAt = DateTime.now().minus({ minutes: minutesAgo })
+    await log.save()
+    const node = await Node.findOrFail(nodeId)
+    node.status = 'online'
+    await node.save()
+    return { nodeId, log, node }
+  }
+
+  async function handshakeAt(nodeId: string, at: DateTime, sent = 10_000) {
+    await NodePeerStat.updateOrCreate(
+      { nodeId, peerPubkey: 'nodekey:abc' },
+      {
+        peerName: 'laptop-de-alec',
+        allowedIps: [CLIENT_IP],
+        endpoint: 'derp:umbra-embedded',
+        bytesSent: sent,
+        bytesReceived: sent,
+        isActive: true,
+        lastHandshakeAt: at,
+      }
+    )
+  }
+
+  test('a session whose machine never showed up closes, at its own start', async ({ client, assert }) => {
+    // No machine redeemed the key: Headscale knows only the exit node.
+    const restore = stubHeadscale(headscaleNodes().slice(0, 1))
+    try {
+      const { log } = await aged(client, 31)
+      await syncConnectionTraffic()
+      await log.refresh()
+      assert.isNotNull(log.disconnectedAt)
+      assert.equal(log.disconnectedAt!.toMillis(), log.connectedAt.toMillis())
+    } finally {
+      restore()
+    }
+  })
+
+  test('a session just started is given time to come up', async ({ client, assert }) => {
+    const restore = stubHeadscale(headscaleNodes().slice(0, 1))
+    try {
+      const { log } = await aged(client, 5)
+      await syncConnectionTraffic()
+      await log.refresh()
+      assert.isNull(log.disconnectedAt)
+    } finally {
+      restore()
+    }
+  })
+
+  test('a session gone quiet closes at its last handshake, unless the exit node is not reporting', async ({
+    client,
+    assert,
+  }) => {
+    const restore = stubHeadscale(headscaleNodes())
+    try {
+      const { nodeId, log, node } = await aged(client, 120)
+      const last = DateTime.now().minus({ minutes: 45 }).startOf('second')
+
+      // The session came up (a handshake after it began), then nothing for
+      // 45 minutes.
+      await handshakeAt(nodeId, last, 50_000)
+
+      // The exit node is offline: its silence says nothing about the client.
+      node.status = 'offline'
+      await node.save()
+      await syncConnectionTraffic()
+      await log.refresh()
+      assert.isNull(log.disconnectedAt)
+
+      node.status = 'online'
+      await node.save()
+      await syncConnectionTraffic()
+      await log.refresh()
+      assert.isNotNull(log.disconnectedAt)
+      assert.equal(log.disconnectedAt!.toMillis(), last.toMillis())
+    } finally {
+      restore()
+    }
+  })
+
+  test('a session still exchanging handshakes stays open', async ({ client, assert }) => {
+    const restore = stubHeadscale(headscaleNodes())
+    try {
+      const { nodeId, log } = await aged(client, 120)
+      await handshakeAt(nodeId, DateTime.now().minus({ minutes: 1 }), 90_000)
+      await syncConnectionTraffic()
+      await log.refresh()
+      assert.isNull(log.disconnectedAt)
     } finally {
       restore()
     }

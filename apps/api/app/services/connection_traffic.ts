@@ -189,16 +189,61 @@ async function syncSession(log: ConnectionLog, ctx: SweepContext): Promise<boole
     }
   }
 
+  let peer: NodePeerStat | null = null
   if (device?.wireguardIp) {
     // The exit node reports this device as one of its peers.
-    const peer = await freshestPeer(log.nodeId, device.wireguardIp)
+    peer = await freshestPeer(log.nodeId, device.wireguardIp)
 
     if (peer) accumulate(log, peer)
   }
 
+  closeIfGone(log, peer)
+
   if (!log.$isDirty) return false
   await log.save()
   return true
+}
+
+/*
+| Sessions nobody will ever close.
+|
+| A session ends when its user disconnects from the dashboard or connects
+| somewhere else. Two kinds never did, and stayed "active" for good:
+|
+| - one that never started: "Connect" was clicked, the command never run (or
+|   it failed), and the exit node never saw the machine. Closed after
+|   NEVER_STARTED_MS, at its own start: nothing happened, it lasted nothing.
+| - one whose machine went away without saying so: tailscale stopped, laptop
+|   shut. The exit node stops seeing handshakes from it; WireGuard renews
+|   them every two minutes while traffic flows. Closed after QUIET_MS without
+|   one, at the last handshake — when it really ended.
+|
+| The second needs the exit node to be online: its peer report is the only
+| evidence, and a node that stopped reporting says nothing about the client.
+| Only the history is corrected; what the account routes through
+| (users.exit_node_id) is left as it is.
+*/
+const NEVER_STARTED_MS = 30 * 60_000
+const QUIET_MS = 30 * 60_000
+
+function closeIfGone(log: ConnectionLog, peer: NodePeerStat | null, now = DateTime.now()) {
+  const sinceStart = log.connectedAt.minus({ milliseconds: CLOCK_SLACK_MS })
+  const handshake = peer?.lastHandshakeAt ?? null
+  const started =
+    (handshake !== null && handshake >= sinceStart) ||
+    Number(log.bytesSent) + Number(log.bytesReceived) > 0
+
+  if (!started) {
+    if (now.diff(log.connectedAt).toMillis() > NEVER_STARTED_MS) {
+      log.disconnectedAt = log.connectedAt
+    }
+    return
+  }
+
+  if (log.node?.status !== 'online' || handshake === null) return
+  if (now.diff(handshake).toMillis() > QUIET_MS) {
+    log.disconnectedAt = handshake > log.connectedAt ? handshake : log.connectedAt
+  }
 }
 
 /**
