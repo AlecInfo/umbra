@@ -1,0 +1,34 @@
+name: Ship desktop release
+
+# Publishing a desktop release is the decision to offer it as an update
+# (desktop-release.yml only ever makes drafts). Instances serve the app from
+# their own API image, which mirrors the latest published release when CI
+# builds it (apps/api/scripts/fetch-desktop-release.sh). So publishing one
+# reruns CI on main: the image for the current commit is published again,
+# this time carrying the new app, and `./deploy.sh` on the server pulls it.
+#
+# This used to take an empty commit on main.
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  rebuild-api:
+    # Landing releases are tagged v*; only the app's concern this.
+    if: startsWith(github.event.release.tag_name, 'desktop-v')
+    runs-on: ubuntu-latest
+    steps:
+      # A run started with GITHUB_TOKEN does not trigger other workflows,
+      # except through workflow_dispatch, which is what this is.
+      - name: Rerun CI on main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh workflow run ci.yml --repo "${{ github.repository }}" --ref main
+          echo "CI started on main for ${{ github.event.release.tag_name }}."
+          echo "Deploy (./deploy.sh) once that run has finished, about 6 minutes."

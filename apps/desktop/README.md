@@ -71,6 +71,9 @@ GitHub, so the promise that nothing leaves your server holds for the app too.
 - When the API image is built, the CI copies the last **published** (not
   draft) release into `apps/api/resources/desktop/`
   (`scripts/fetch-desktop-release.sh`), in a layer of its own.
+- Publishing a release reruns that build on `main` (`desktop-ship.yml`), so
+  shipping an update is: publish the draft, wait for the CI run (about six
+  minutes), then `./deploy.sh` on the server.
 - The instance serves it at `/api/v1/desktop/update` and
   `/api/v1/desktop/files/<name>` (`desktop_controller.ts`), links rewritten to
   itself.

@@ -4,6 +4,9 @@ on:
   push:
     branches: [main]
   pull_request:
+  # Run again on main without a new commit. desktop-ship.yml does it when a
+  # desktop release is published, so the API image picks the new app up.
+  workflow_dispatch:
 
 permissions:
   contents: read
