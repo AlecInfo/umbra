@@ -47,6 +47,11 @@ jobs:
       - name: Build landing
         run: pnpm --filter=landing build
 
+      # The docs ship with the landing (deploy-landing.yml); a broken page or
+      # link must fail here, not on release day.
+      - name: Build docs
+        run: pnpm --filter=docs build
+
       # The packaged apps embed this same build, client-rendered and static.
       # It is checked here because the two modes can diverge — anything that
       # only works with a server rendering it first breaks the apps and nothing

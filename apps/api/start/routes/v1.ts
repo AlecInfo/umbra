@@ -1,6 +1,7 @@
 import router from '@adonisjs/core/services/router'
 import { middleware } from '#start/kernel'
 import { loginThrottle, registerThrottle, agentRegisterThrottle } from '#start/limiter'
+import { UMBRA_VERSION } from '#app/version'
 
 const AuthController        = () => import('#controllers/auth_controller')
 const NodesController       = () => import('#controllers/nodes_controller')
@@ -18,7 +19,7 @@ const OidcController        = () => import('#controllers/oidc_controller')
 
 router
   .group(() => {
-    router.get('/health', async () => ({ status: 'ok' }))
+    router.get('/health', async () => ({ status: 'ok', version: UMBRA_VERSION }))
 
     // Desktop app updates. Public, like the agent binaries: the app checks
     // before anyone signs in, and every file is signed.

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-const { t } = useLandingT()
+const { t, docsHref } = useLandingT()
 const dismissed = ref(false)
 </script>
 
@@ -10,12 +10,12 @@ const dismissed = ref(false)
   >
     <div class="l-banner-inner">
       <span class="l-banner-text">{{ t('banner_text') }}</span>
-      <NuxtLink
-        to="/#waitlist"
+      <a
+        :href="docsHref('install')"
         class="l-banner-cta"
       >
         {{ t('banner_cta') }}
-      </NuxtLink>
+      </a>
     </div>
     <button
       class="l-banner-close"

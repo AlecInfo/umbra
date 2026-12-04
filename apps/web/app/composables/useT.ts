@@ -110,6 +110,10 @@ const TR: Record<Lang, Record<string, string>> = {
     settings_nav_team:          'Équipe',
     settings_nav_agent:         'Agent & réseau',
     settings_nav_credits:       'Crédits',
+    settings_nav_about:         'À propos',
+    settings_about_title:       'À propos',
+    settings_about_version:     'Version du serveur',
+    settings_about_docs:        'Documentation',
     settings_nav_danger:        'Zone de danger',
 
     // Settings — appearance
@@ -1072,6 +1076,10 @@ const TR: Record<Lang, Record<string, string>> = {
     settings_nav_team:          'Team',
     settings_nav_agent:         'Agent & network',
     settings_nav_credits:       'Credits',
+    settings_nav_about:         'About',
+    settings_about_title:       'About',
+    settings_about_version:     'Server version',
+    settings_about_docs:        'Documentation',
     settings_nav_danger:        'Danger zone',
 
     // Settings — appearance

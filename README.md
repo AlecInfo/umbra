@@ -18,8 +18,6 @@
   <a href="#description">Description</a> •
   <a href="#architecture">Architecture</a> •
   <a href="#getting-started">Getting Started</a> •
-  <a href="#deployment-models">Deployment Models</a> •
-  <a href="#roadmap">Roadmap</a> •
   <a href="#license">License</a>
 </p>
 
@@ -81,46 +79,43 @@ umbra/
 
 ## Getting Started
 
-### Prerequisites
+UMBRA is in **public beta**. The documentation at **[umbravpn.io/docs](https://umbravpn.io/docs)**
+walks through everything, from an empty Raspberry Pi to your phone connected:
 
-- [Node.js](https://nodejs.org/) >= 22
-- [pnpm](https://pnpm.io/) >= 10
+- [Install the server](https://umbravpn.io/docs/install) — Docker, a domain on Cloudflare,
+  two forwarded ports, about twenty minutes.
+- [Add a node](https://umbravpn.io/docs/nodes) — one command on the machine.
+- [Connect a device](https://umbravpn.io/docs/connect) — the desktop app, a terminal, or an
+  Android phone.
 
-### Installation
+In short, on the server:
 
-1. Clone the repository to your local machine.
+```bash
+git clone https://github.com/AlecInfo/umbra.git
+cd umbra
+./deploy.sh        # creates .env from .env.example and stops
+# fill in your addresses in .env
+./deploy.sh        # generates the secrets, pulls the images, starts everything
+```
 
-    ```bash
-    git clone https://github.com/AlecInfo/umbra.git
-    ```
-
-2. Install dependencies.
-
-    ```bash
-    cd umbra && pnpm install
-    ```
-
-3. Run the web dashboard or the landing page.
-
-    ```bash
-    # Web dashboard
-    pnpm web
-
-    # Landing page
-    pnpm landing
-    ```
-
-## Deployment Models
-
-| Model                | Control plane | Nodes         | Best for                  |
-|----------------------|---------------|---------------|---------------------------|
-| **Full self-hosted** | Your server   | Your devices  | Privacy maximalists       |
-| **Half self-hosted** | UMBRA cloud   | Your devices  | Easy setup, your hardware |
-| **Full cloud**       | UMBRA cloud   | UMBRA + yours | Fastest onboarding        |
-
-Running the whole stack — **[DEPLOYMENT.md](DEPLOYMENT.md)**. Read it before
-putting Headscale behind a reverse proxy: it cannot carry the DERP relay, and
+The docs live in this repository, in [`apps/docs`](apps/docs) (Astro Starlight, versioned with the server).
+Advanced setups (Headscale behind a proxy, LAN only) are in **[DEPLOYMENT.md](DEPLOYMENT.md)**:
+read it before putting Headscale behind a reverse proxy — it cannot carry the DERP relay, and
 clients behind CGNAT will silently fail to connect.
+
+### Working on UMBRA
+
+Requires [Node.js](https://nodejs.org/) >= 22 and [pnpm](https://pnpm.io/) >= 10.
+
+```bash
+pnpm install
+pnpm web       # dashboard on :3000
+pnpm api       # API on :3333
+pnpm landing   # the website
+pnpm run docs      # the documentation
+```
+
+How the pieces fit is in [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## License
 

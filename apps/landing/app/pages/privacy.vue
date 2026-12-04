@@ -16,16 +16,16 @@ useSeoMeta({
         Privacy Policy
       </h1>
       <div class="legal-body">
-        <p>Last updated: March 2026</p>
+        <p>Last updated: December 2026</p>
         <h2 class="legal-h2">
           1. Data we collect
         </h2>
-        <p>When you join the waitlist, we collect your email address. That's it. We do not use cookies for tracking, and we do not share your data with third parties.</p>
+        <p>This website collects nothing about you: no analytics, no tracking cookies, no third-party scripts or fonts. The only cookie it sets remembers the language you picked.</p>
         <h2 class="legal-h2">
-          2. How we use it
+          2. The former waitlist
         </h2>
         <p>
-          Your email is used solely to notify you when UMBRA launches. You can unsubscribe at any time by contacting us at
+          Until UMBRA opened its public beta, this site offered a waitlist. The email addresses it collected were used once, to announce that opening, and were then deleted. For any question about it, write to
           <a
             href="mailto:contact@umbravpn.io"
             style="color:var(--accent)"

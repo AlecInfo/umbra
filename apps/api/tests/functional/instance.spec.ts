@@ -392,6 +392,10 @@ test.group('Instance layer', () => {
       .json({ email: 'suspended@test.io', password: 'supersecret' })
     assert.equal(rejected.status(), 403)
 
+    // The session it already had ends too, not only new sign-ins.
+    const stillIn = await client.get('/api/v1/auth/me').headers(auth(victim.token!))
+    stillIn.assertStatus(401)
+
     const selfLock = await client
       .patch(`/api/v1/admin/users/${operator.id}`)
       .headers(auth(operator.token!))

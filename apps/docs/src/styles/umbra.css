@@ -1,0 +1,146 @@
+/*
+| UMBRA's look for Starlight: the landing's tokens (apps/landing/app/assets/css/main.css)
+| mapped onto Starlight's variables. Sober, terminal-inspired; colour is kept
+| for links, the current page and callouts.
+*/
+
+/* Dark (default) */
+:root {
+  --sl-font: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --sl-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --sl-color-accent-low: #0f2a20;
+  --sl-color-accent: #4fffb0;
+  --sl-color-accent-high: #c6ffe5;
+
+  --sl-color-white: #e8e8f0;
+  --sl-color-gray-1: #d4d4dc;
+  --sl-color-gray-2: #a9a9b4;
+  --sl-color-gray-3: #7c7c88;
+  --sl-color-gray-4: #4a4a54;
+  --sl-color-gray-5: #26262c;
+  --sl-color-gray-6: #16161a;
+  --sl-color-black: #0a0a0b;
+
+  --sl-color-bg-nav: #0a0a0b;
+  --sl-color-bg-sidebar: #0a0a0b;
+  --sl-color-hairline-light: rgba(255, 255, 255, .07);
+  --sl-color-hairline: rgba(255, 255, 255, .07);
+  --sl-color-hairline-shade: rgba(255, 255, 255, .04);
+}
+
+/* Light */
+:root[data-theme='light'] {
+  --sl-color-accent-low: #d8f7ea;
+  --sl-color-accent: #00a868;
+  --sl-color-accent-high: #00552f;
+
+  --sl-color-white: #111114;
+  --sl-color-gray-1: #24242a;
+  --sl-color-gray-2: #45454e;
+  --sl-color-gray-3: #6b6b76;
+  --sl-color-gray-4: #9b9ba6;
+  --sl-color-gray-5: #d6d6dd;
+  --sl-color-gray-6: #ebebef;
+  --sl-color-gray-7: #f4f4f6;
+  --sl-color-black: #ffffff;
+
+  --sl-color-bg-nav: #f4f4f6;
+  --sl-color-bg-sidebar: #f4f4f6;
+  --sl-color-hairline-light: rgba(0, 0, 0, .06);
+  --sl-color-hairline: rgba(0, 0, 0, .08);
+}
+
+/* Headings in the mono face, like the dashboard and the landing. */
+.sl-markdown-content :is(h1, h2, h3, h4),
+h1#_top {
+  font-family: var(--sl-font-mono);
+  letter-spacing: -.01em;
+}
+
+/* The wordmark: "UMBRA." with the accent dot, as on the landing (Syne 800). */
+.site-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: .04em;
+  color: var(--sl-color-white);
+}
+.site-title::after { content: '.'; color: var(--sl-color-accent); }
+
+/* Square, quiet corners, as everywhere else in UMBRA. */
+:root { --sl-border-radius: 2px; }
+.sl-markdown-content :is(table, .expressive-code .frame, aside) { border-radius: 2px; }
+
+/* Starlight spaces the title's children with a gap: keep the dot on the word. */
+.site-title { gap: 0; }
+
+/* The current page: a mark, not a green block. */
+.sidebar-content a[aria-current='page'],
+.sidebar-content a[aria-current='page']:hover,
+.sidebar-content a[aria-current='page']:focus {
+  background: transparent;
+  color: var(--sl-color-accent);
+  font-weight: 600;
+  box-shadow: inset 2px 0 0 var(--sl-color-accent);
+  border-radius: 0;
+}
+
+/* Endpoint headings ("GET /auth/me") are code: no badge background at that size. */
+.sl-markdown-content :is(h2, h3, h4) code {
+  background: none;
+  padding: 0;
+  font-size: inherit;
+  color: inherit;
+}
+
+/* The landing's header controls: theme toggle and FR | EN switch. */
+.umbra-btn-icon {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--sl-color-gray-5);
+  border-radius: 2px;
+  background: transparent;
+  color: var(--sl-color-gray-3);
+  font-size: 14px;
+  cursor: pointer;
+  transition: color .12s, background .12s;
+}
+.umbra-btn-icon:hover { color: var(--sl-color-white); background: var(--sl-color-gray-6); }
+
+.umbra-btn-lang {
+  display: flex;
+  align-items: stretch;
+  border: 1px solid var(--sl-color-gray-5);
+  border-radius: 2px;
+  overflow: hidden;
+  font-family: var(--sl-font-mono);
+  font-size: 11px;
+}
+.umbra-btn-lang a {
+  padding: 6px 10px;
+  color: var(--sl-color-gray-3);
+  text-decoration: none;
+  transition: background .12s, color .12s;
+}
+.umbra-btn-lang a:hover { color: var(--sl-color-white); }
+.umbra-btn-lang a.active { background: var(--sl-color-white); color: var(--sl-color-black); }
+.umbra-btn-lang .sep { width: 1px; background: var(--sl-color-gray-5); }
+
+/*
+| Diagrams (public/diagrams): Excalidraw SVGs drawn on a light canvas with a
+| transparent background. In dark mode they are inverted the way Excalidraw
+| does it, so one file serves both themes and colours keep their hue.
+*/
+.sl-markdown-content img[src*='/diagrams/'] {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-block: 1.5rem;
+}
+:root[data-theme='dark'] .sl-markdown-content img[src*='/diagrams/'] {
+  filter: invert(93%) hue-rotate(180deg);
+}

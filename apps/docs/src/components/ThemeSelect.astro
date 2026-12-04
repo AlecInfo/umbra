@@ -1,0 +1,38 @@
+---
+/*
+| Replaces Starlight's three-way theme select with the landing's toggle:
+| one button, dark ⇄ light, stored where the landing stores it
+| (`nuxt-color-mode`, see ThemeProvider.astro).
+*/
+const label = Astro.locals.t('themeSelect.accessibleLabel')
+---
+
+<umbra-theme-toggle>
+  <button type="button" class="umbra-btn-icon" aria-label={label} title={label}>
+    <span class="when-dark" aria-hidden="true">☀</span>
+    <span class="when-light" aria-hidden="true">☾</span>
+  </button>
+</umbra-theme-toggle>
+
+<style>
+  :global([data-theme='dark']) .when-light,
+  :global([data-theme='light']) .when-dark {
+    display: none;
+  }
+</style>
+
+<script>
+  class UmbraThemeToggle extends HTMLElement {
+    constructor() {
+      super()
+      this.querySelector('button')?.addEventListener('click', () => {
+        const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light'
+        document.documentElement.dataset.theme = next
+        try {
+          localStorage.setItem('nuxt-color-mode', next)
+        } catch {}
+      })
+    }
+  }
+  customElements.define('umbra-theme-toggle', UmbraThemeToggle)
+</script>

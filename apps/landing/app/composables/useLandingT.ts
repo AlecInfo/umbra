@@ -7,19 +7,18 @@ export type Lang = 'fr' | 'en'
 
 const TR: Record<Lang, Record<string, string>> = {
   fr: {
-    banner_text: 'UMBRA est en développement actif', banner_cta: 'Rejoindre la bêta →',
+    banner_text: 'UMBRA est disponible en bêta publique', banner_cta: 'Installer UMBRA →',
 
     nav_why: 'Pourquoi UMBRA', nav_faq: 'FAQ', nav_how: 'Comment ça marche',
-    nav_opensource: 'Open-source', nav_pricing: 'Tarifs', nav_cta: 'Rejoindre la waitlist →',
+    nav_opensource: 'Open-source', nav_pricing: 'Tarifs', nav_docs: 'Docs', nav_cta: 'Installer UMBRA →',
 
-    term_hosts: 'Pi, VPS, NAS', pill_4_soon: 'Desktop (bientôt)',
+    term_hosts: 'Pi, VPS, NAS', pill_4_soon: 'App desktop',
     trust_fix: 'Avec UMBRA, le serveur qui coordonne ton réseau est le tien. Tes appareils se parlent directement, en WireGuard, et personne d\'autre n\'a la liste.',
-    hero_eyebrow: 'Bêta privée · Auto-hébergé · Gratuit',
+    hero_eyebrow: 'Bêta publique · Auto-hébergé · Gratuit',
     hero_t1: 'Tes machines.', hero_t2: 'Un seul réseau.', hero_t3: 'Zéro intermédiaire.',
     hero_sub: 'UMBRA relie ton Pi, ton VPS et ton NAS en un réseau privé WireGuard, piloté depuis ton propre serveur. Tu accèdes à ton homelab de partout, sans ouvrir un seul port.',
-    email_ph: 'ton@email.com',
-    hero_cta: 'Rejoindre la waitlist →', hero_sent: '✓ Tu es sur la liste',
-    hero_note: 'Gratuit · Open-source, Apache 2.0 · Bêta ouverte par vagues',
+    hero_cta: 'Installer UMBRA →', hero_docs: 'Lire la doc',
+    hero_note: 'Gratuit · Open-source, Apache 2.0 · Un Raspberry Pi suffit',
 
     prob_eyebrow: 'Le problème',
     prob_t1: 'Accéder à ton homelab ne devrait dépendre de personne.', prob_t2: 'Aujourd\'hui, c\'est rarement le cas.',
@@ -38,14 +37,14 @@ const TR: Record<Lang, Record<string, string>> = {
     pill_2_tag1: 'Natif noyau',
     pill_3t: '100% open-source', pill_3d: 'Dashboard, API et agent : tout le code est sur GitHub sous licence Apache 2.0. Lis-le, signale un bug, propose une PR.',
     pill_3_tag2: 'Agent signé',
-    pill_4t: 'Un vrai dashboard', pill_4d: 'Tes nœuds, leur état, leur trafic et leur position sur une carte, avec des alertes quand l\'un d\'eux décroche. Une app desktop est en préparation.',
+    pill_4t: 'Un vrai dashboard', pill_4d: 'Tes nœuds, leur état, leur trafic et leur position sur une carte, avec des alertes quand l\'un d\'eux décroche. L\'app desktop te connecte en un clic.',
 
     pill_5t: 'Partage et équipes',
     pill_5d: 'Invite ta famille ou ton équipe, partage un nœud précis, en lecture, en connexion ou en administration. Chaque droit est explicite.',
     pill_5_tag1: 'Rôles',
     pill_5_tag2: 'Partage par nœud',
     ss_alt: 'Le dashboard UMBRA : carte des nœuds, état, latence et charge de chaque machine.',
-    ss_caption: 'Le vrai dashboard, sur des données de démo. Interface en développement actif.',
+    ss_caption: 'Le vrai dashboard, sur des données de démo.',
 
     how_note_label: 'Note',
     how_step3_status: 'connecté',
@@ -53,7 +52,7 @@ const TR: Record<Lang, Record<string, string>> = {
     how_sub: 'Pas d\'échange de clés. Pas de fichier de config. Un copier-coller suffit pour tout mettre en place.',
     how_1t: 'Installe UMBRA sur ton serveur', how_1d: 'Clone le repo sur ton Pi, ton VPS ou ton NAS, renseigne ton domaine dans .env et lance deploy.sh. Headscale, l\'API et le dashboard démarrent en conteneurs.',
     how_2t: 'Ajoute un nœud en une commande', how_2d: 'Dans le dashboard, donne un nom à ton nœud. UMBRA génère une commande : colle-la dans le terminal de la machine. L\'agent s\'installe, WireGuard et l\'authentification se configurent seuls.',
-    how_3t: 'Connecte-toi depuis n\'importe où', how_3d: 'Sur ton laptop ou ton téléphone, le client Tailscale officiel suffit : pointe-le vers ton serveur. Ton trafic ne passe que par tes machines.',
+    how_3t: 'Connecte-toi depuis n\'importe où', how_3d: 'Sur ton ordinateur, l\'app UMBRA te connecte en un clic. Sur ton téléphone Android, le client Tailscale officiel suffit, pointé vers ton serveur. Ton trafic ne passe que par tes machines.',
     how_note: 'UMBRA ne fournit aucun serveur. Tu apportes ton infrastructure, UMBRA s\'occupe du reste.',
 
     os_eyebrow: 'Transparence', os_title: 'Le code est public.',
@@ -74,13 +73,13 @@ const TR: Record<Lang, Record<string, string>> = {
     faq_q2: 'Et Headscale tout seul ?',
     faq_a2: 'Headscale fait le travail, mais en ligne de commande, sans interface. UMBRA ajoute le dashboard, l\'agent qui installe un nœud en une commande, les métriques, les alertes, les nœuds de sortie et le partage.',
     faq_q3: 'De quoi j\'ai besoin ?',
-    faq_a3: 'Une machine Linux avec Docker pour le serveur (un Raspberry Pi suffit), un nom de domaine, et deux ports ouverts : 443/tcp et 3478/udp. Les nœuds tournent sur Linux en amd64, arm64 ou armv7.',
+    faq_a3: 'Une machine Linux avec Docker pour le serveur (un Raspberry Pi suffit), un nom de domaine géré chez Cloudflare (l\'offre gratuite suffit), et deux ports ouverts : 443/tcp et 3478/udp. Les nœuds tournent sur Linux en amd64, arm64 ou armv7.',
     faq_q4: 'Que se passe-t-il si mon serveur tombe ?',
     faq_a4: 'Les connexions déjà établies continuent : le trafic passe directement d\'une machine à l\'autre. Tu ne peux simplement plus ajouter d\'appareil tant qu\'il n\'est pas revenu. Seule exception : si ce serveur est aussi ton nœud de sortie.',
     faq_q5: 'C\'est vraiment gratuit ?',
     faq_a5: 'Oui, aujourd\'hui tout est gratuit. Et comme le code est sous licence Apache 2.0, la version que tu installes chez toi reste à toi et reste libre, même si une offre payante voyait le jour plus tard.',
-    faq_q6: 'Pourquoi une waitlist si le code est public ?',
-    faq_a6: 'L\'installation n\'est pas encore assez simple pour tout le monde. On ouvre la bêta par vagues pour accompagner chaque personne et corriger ce qui coince.',
+    faq_q6: 'Pourquoi « bêta » ?',
+    faq_a6: 'UMBRA marche et sert au quotidien, mais il reste des aspérités : l\'app desktop n\'est pas encore signée, et il n\'y a pas d\'app mobile native. Si quelque chose coince, signale-le sur GitHub.',
     use_eyebrow: 'Cas d\'usage', use_title: 'Pour qui ?',
     use_1_label: 'Homelab', use_1_name: 'Ton homelab, partout',
     use_1_quote: 'Jellyfin, Home Assistant, ton NAS : tout reste joignable depuis ton laptop ou ton téléphone, sans rien exposer sur internet.',
@@ -89,10 +88,14 @@ const TR: Record<Lang, Record<string, string>> = {
     use_3_label: 'Vie privée', use_3_name: 'Ton propre nœud de sortie',
     use_3_quote: 'En déplacement, ton trafic ressort par chez toi. Le Wi-Fi de l\'hôtel ne voit qu\'un tunnel chiffré.',
 
-    cta_t1: 'Sois parmi les premiers', cta_t2: 'à tester UMBRA.',
-    cta_sub: 'UMBRA est en développement actif. Rejoins la liste et on te prévient quand la bêta ouvre.',
-    cta_btn: 'Rejoindre la waitlist →', cta_sent: '✓ Tu es sur la liste. À bientôt.',
-    cta_note: 'Aucun spam · Se désinscrire à tout moment',
+    cta_t1: 'Ton réseau,', cta_t2: 'sur ton serveur.',
+    cta_sub: 'Une vingtaine de minutes pour installer UMBRA. La doc te guide pas à pas, du serveur jusqu\'à ton premier appareil connecté.',
+    cta_btn: 'Lire le guide d\'installation →',
+    cta_note: 'Gratuit · Open-source · Aucun compte chez nous',
+
+    docs_title: 'Documentation', docs_on_page: 'Sur cette page', docs_prev: 'Précédent', docs_next: 'Suivant',
+    docs_edit: 'Modifier cette page sur GitHub',
+    docs_description: 'Installer et utiliser UMBRA : le serveur, les nœuds, la connexion de tes appareils, le partage et l\'administration.',
 
     footer_sub: 'Réseau privé auto-hébergé, construit sur WireGuard et Headscale. Gratuit et open-source.',
     footer_col1: 'Produit', footer_col2: 'Développeurs', footer_col3: 'Société',
@@ -116,19 +119,18 @@ const TR: Record<Lang, Record<string, string>> = {
     about_contact: 'Pour toute question, contacte-nous à '
   },
   en: {
-    banner_text: 'UMBRA is in active development', banner_cta: 'Join the beta →',
+    banner_text: 'UMBRA is available in public beta', banner_cta: 'Install UMBRA →',
 
     nav_why: 'Why UMBRA', nav_faq: 'FAQ', nav_how: 'How it works',
-    nav_opensource: 'Open-source', nav_pricing: 'Pricing', nav_cta: 'Join the waitlist →',
+    nav_opensource: 'Open-source', nav_pricing: 'Pricing', nav_docs: 'Docs', nav_cta: 'Install UMBRA →',
 
-    term_hosts: 'Pi, VPS, NAS', pill_4_soon: 'Desktop (soon)',
+    term_hosts: 'Pi, VPS, NAS', pill_4_soon: 'Desktop app',
     trust_fix: 'With UMBRA, the server that coordinates your network is yours. Your devices talk to each other directly over WireGuard, and nobody else holds the list.',
-    hero_eyebrow: 'Private beta · Self-hosted · Free',
+    hero_eyebrow: 'Public beta · Self-hosted · Free',
     hero_t1: 'Your machines.', hero_t2: 'One network.', hero_t3: 'No middleman.',
     hero_sub: 'UMBRA links your Pi, your VPS and your NAS into one private WireGuard network, run from your own server. Reach your homelab from anywhere without opening a single port.',
-    email_ph: 'your@email.com',
-    hero_cta: 'Join the waitlist →', hero_sent: '✓ You\'re on the list',
-    hero_note: 'Free · Open-source, Apache 2.0 · Beta opening in waves',
+    hero_cta: 'Install UMBRA →', hero_docs: 'Read the docs',
+    hero_note: 'Free · Open-source, Apache 2.0 · A Raspberry Pi is enough',
 
     prob_eyebrow: 'The problem',
     prob_t1: 'Reaching your homelab shouldn\'t depend on anyone.', prob_t2: 'Today, it usually does.',
@@ -147,14 +149,14 @@ const TR: Record<Lang, Record<string, string>> = {
     pill_2_tag1: 'Kernel-native',
     pill_3t: '100% open-source', pill_3d: 'Dashboard, API and agent: all the code is on GitHub under the Apache 2.0 license. Read it, file an issue, open a PR.',
     pill_3_tag2: 'Signed agent',
-    pill_4t: 'A real dashboard', pill_4d: 'Your nodes, their status, their traffic and where they are on a map, with alerts when one drops. A desktop app is in the works.',
+    pill_4t: 'A real dashboard', pill_4d: 'Your nodes, their status, their traffic and where they are on a map, with alerts when one drops. The desktop app connects you in one click.',
 
     pill_5t: 'Sharing and teams',
     pill_5d: 'Invite your family or your team, share one specific node to read, connect to or administer. Every permission is explicit.',
     pill_5_tag1: 'Roles',
     pill_5_tag2: 'Per-node sharing',
     ss_alt: 'The UMBRA dashboard: node map, status, latency and load for each machine.',
-    ss_caption: 'The real dashboard, on demo data. Interface in active development.',
+    ss_caption: 'The real dashboard, on demo data.',
 
     how_note_label: 'Note',
     how_step3_status: 'connected',
@@ -162,7 +164,7 @@ const TR: Record<Lang, Record<string, string>> = {
     how_sub: 'No key exchange. No config files. One paste is all it takes to get everything running.',
     how_1t: 'Install UMBRA on your server', how_1d: 'Clone the repo on your Pi, VPS or NAS, set your domain in .env and run deploy.sh. Headscale, the API and the dashboard start in containers.',
     how_2t: 'Add a node with one command', how_2d: 'In the dashboard, name your node. UMBRA generates a command: paste it into the machine\'s terminal. The agent installs itself, WireGuard and authentication configure themselves.',
-    how_3t: 'Connect from anywhere', how_3d: 'On your laptop or phone, the official Tailscale client is all you need: point it at your server. Your traffic only goes through your machines.',
+    how_3t: 'Connect from anywhere', how_3d: 'On your computer, the UMBRA app connects you in one click. On an Android phone, the official Tailscale client is all you need, pointed at your server. Your traffic only goes through your machines.',
     how_note: 'UMBRA doesn\'t provide any servers. You bring the infrastructure, UMBRA handles the rest.',
 
     os_eyebrow: 'Transparency', os_title: 'The code is public.',
@@ -183,13 +185,13 @@ const TR: Record<Lang, Record<string, string>> = {
     faq_q2: 'What about plain Headscale?',
     faq_a2: 'Headscale does the job, but from the command line, with no interface. UMBRA adds the dashboard, the agent that sets up a node in one command, metrics, alerts, exit nodes and sharing.',
     faq_q3: 'What do I need?',
-    faq_a3: 'A Linux machine with Docker for the server (a Raspberry Pi is enough), a domain name, and two open ports: 443/tcp and 3478/udp. Nodes run on Linux, amd64, arm64 or armv7.',
+    faq_a3: 'A Linux machine with Docker for the server (a Raspberry Pi is enough), a domain name managed on Cloudflare (the free plan is enough), and two open ports: 443/tcp and 3478/udp. Nodes run on Linux, amd64, arm64 or armv7.',
     faq_q4: 'What if my server goes down?',
     faq_a4: 'Existing connections keep working: traffic goes straight from one machine to another. You just can\'t add devices until it\'s back. The one exception: if that server is also your exit node.',
     faq_q5: 'Is it really free?',
     faq_a5: 'Yes, everything is free today. And since the code is Apache 2.0, the version you install at home stays yours and stays open, even if a paid offer appeared later.',
-    faq_q6: 'Why a waitlist if the code is public?',
-    faq_a6: 'Installing it isn\'t simple enough for everyone yet. We open the beta in waves to help each person and fix what gets in the way.',
+    faq_q6: 'Why "beta"?',
+    faq_a6: 'UMBRA works and is used every day, but there are rough edges left: the desktop app is not code-signed yet, and there is no native mobile app. If something gets in your way, report it on GitHub.',
     use_eyebrow: 'Use cases', use_title: 'Who is it for?',
     use_1_label: 'Homelab', use_1_name: 'Your homelab, anywhere',
     use_1_quote: 'Jellyfin, Home Assistant, your NAS: all reachable from your laptop or phone, with nothing exposed to the internet.',
@@ -198,10 +200,14 @@ const TR: Record<Lang, Record<string, string>> = {
     use_3_label: 'Privacy', use_3_name: 'Your own exit node',
     use_3_quote: 'On the road, your traffic comes out at home. The hotel Wi-Fi only sees an encrypted tunnel.',
 
-    cta_t1: 'Be among the first', cta_t2: 'to try UMBRA.',
-    cta_sub: 'UMBRA is in active development. Join the list and we\'ll reach out when the beta opens.',
-    cta_btn: 'Join the waitlist →', cta_sent: '✓ You\'re on the list. See you soon.',
-    cta_note: 'No spam · Unsubscribe anytime',
+    cta_t1: 'Your network,', cta_t2: 'on your server.',
+    cta_sub: 'About twenty minutes to install UMBRA. The docs guide you step by step, from the server to your first connected device.',
+    cta_btn: 'Read the install guide →',
+    cta_note: 'Free · Open-source · No account with us',
+
+    docs_title: 'Documentation', docs_on_page: 'On this page', docs_prev: 'Previous', docs_next: 'Next',
+    docs_edit: 'Edit this page on GitHub',
+    docs_description: 'Install and use UMBRA: the server, nodes, connecting your devices, sharing and administration.',
 
     footer_sub: 'Self-hosted private network built on WireGuard and Headscale. Free and open-source.',
     footer_col1: 'Product', footer_col2: 'Developers', footer_col3: 'Company',
@@ -227,8 +233,9 @@ const TR: Record<Lang, Record<string, string>> = {
 }
 
 export function useLandingT() {
-  const langCookie = useCookie<Lang>('umbra-lang', {
-    default: () => 'en',
+  // No default: Nuxt writes a default into the cookie on load, which then
+  // reads as a choice the visitor never made (see plugins/lang.client.ts).
+  const langCookie = useCookie<Lang | undefined>('umbra-lang', {
     maxAge: 60 * 60 * 24 * 365,
     path: '/'
   })
@@ -244,5 +251,12 @@ export function useLandingT() {
     langCookie.value = l
   }
 
-  return { lang: readonly(lang), t, setLang }
+  // The documentation is a separate static site (apps/docs) served at /docs,
+  // English at the root and French under /docs/fr. Plain links, not router
+  // links: it is not part of this Nuxt app.
+  function docsHref(page?: string): string {
+    return `/docs/${lang.value === 'fr' ? 'fr/' : ''}${page ? `${page}/` : ''}`
+  }
+
+  return { lang: readonly(lang), t, setLang, docsHref }
 }

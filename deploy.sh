@@ -1,9 +1,54 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# ── First run ────────────────────────────────────────────────────────────────
+# A fresh clone has no .env. Start one from the template and stop: the
+# addresses in it are the person's own, nothing can guess them.
+if [ ! -f .env ]; then
+  cp .env.example .env
+  chmod 600 .env
+  echo "Created .env from .env.example."
+  echo "Fill in your addresses (the first block), then run ./deploy.sh again."
+  echo "Guide: https://umbravpn.io/docs/install"
+  exit 1
+fi
+
 # Load .env
-if [ -f .env ]; then
-  set -a; source .env; set +a
+set -a; source .env; set +a
+
+# Writes KEY=value into .env, replacing an existing KEY= line or appending one.
+set_env() {
+  python3 - "$1" "$2" <<'PY'
+import re, sys
+key, value = sys.argv[1], sys.argv[2]
+lines = open('.env').read().splitlines()
+for i, line in enumerate(lines):
+    if re.match(r'^\s*' + re.escape(key) + r'=', line):
+        lines[i] = f'{key}={value}'
+        break
+else:
+    lines.append(f'{key}={value}')
+open('.env', 'w').write('\n'.join(lines) + '\n')
+PY
+}
+
+random_secret() {
+  python3 -c 'import secrets; print(secrets.token_hex(32))'
+}
+
+# Secrets nobody should have to make up by hand. Generated once, kept in .env.
+if [ -z "${APP_KEY:-}" ]; then
+  APP_KEY="$(random_secret)"; export APP_KEY
+  set_env APP_KEY "$APP_KEY"
+  echo "Generated APP_KEY in .env."
+fi
+# Postgres fixes its password when it creates its volume, so one is only
+# generated for a database that does not exist yet.
+if [ -z "${DB_PASSWORD:-}" ] \
+  && [ -z "$(docker volume ls -q --filter label=com.docker.compose.volume=umbra-pgdata 2>/dev/null)" ]; then
+  DB_PASSWORD="$(random_secret)"; export DB_PASSWORD
+  set_env DB_PASSWORD "$DB_PASSWORD"
+  echo "Generated DB_PASSWORD in .env."
 fi
 
 # ── Data-plane topology ──────────────────────────────────────────────────────
@@ -286,6 +331,28 @@ if [ -n "$BUILD_REASON" ]; then
   # Refreshes the API's GeoIP file once a month (see apps/api/Dockerfile).
   export GEOIP_MONTH="${GEOIP_MONTH:-$(date +%Y-%m)}"
   UP_ARGS+=(--build)
+fi
+
+# The API manages Headscale through an API key, which only Headscale can
+# issue, so on the first deploy Headscale is started alone to create one.
+if [ -z "${HEADSCALE_API_KEY:-}" ]; then
+  echo "Creating the API's Headscale key…"
+  docker compose "${COMPOSE_FILES[@]}" up -d headscale
+  HS_KEY=""
+  for _ in $(seq 1 30); do
+    if docker exec umbra-headscale /ko-app/headscale version >/dev/null 2>&1; then
+      HS_KEY="$(docker exec umbra-headscale /ko-app/headscale apikeys create --expiration 999d 2>/dev/null | tail -n 1 | tr -d '[:space:]')"
+      break
+    fi
+    sleep 2
+  done
+  if [[ ! "$HS_KEY" =~ ^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$ ]]; then
+    echo "ERROR: could not create a Headscale API key. Check: docker logs umbra-headscale" >&2
+    exit 1
+  fi
+  HEADSCALE_API_KEY="$HS_KEY"; export HEADSCALE_API_KEY
+  set_env HEADSCALE_API_KEY "$HEADSCALE_API_KEY"
+  echo "Generated HEADSCALE_API_KEY in .env (valid 999 days)."
 fi
 
 docker compose "${COMPOSE_FILES[@]}" "${PROFILES[@]}" "${UP_ARGS[@]}"

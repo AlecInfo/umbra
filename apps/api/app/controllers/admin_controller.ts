@@ -187,6 +187,13 @@ export default class AdminController {
     if (payload.instanceRole !== undefined) user.instanceRole = payload.instanceRole
     await user.save()
 
+    // Disabling only refused new sign-ins: sessions already open kept working
+    // for up to 30 days. They end now.
+    if (payload.isActive === false) {
+      const tokens = await User.accessTokens.all(user)
+      await Promise.all(tokens.map((t) => User.accessTokens.delete(user, t.identifier)))
+    }
+
     return {
       user: {
         id: user.id,

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-const { lang, t, setLang } = useLandingT()
+const { lang, t, setLang, docsHref } = useLandingT()
 const colorMode = useColorMode()
 const isDark = computed(() => colorMode.value !== 'light')
 function toggleTheme() {
@@ -59,11 +59,9 @@ function toggleTheme() {
           <div class="l-footer-col-title">
             {{ t('footer_col2') }}
           </div>
-          <a
-            href="https://github.com/AlecInfo/umbra/blob/main/DEPLOYMENT.md"
-            target="_blank"
-            rel="noopener"
-          >{{ t('footer_docs') }}</a>
+          <a :href="docsHref()">
+            {{ t('footer_docs') }}
+          </a>
           <a
             href="https://github.com/AlecInfo/umbra"
             target="_blank"
@@ -75,7 +73,7 @@ function toggleTheme() {
             rel="noopener"
           >{{ t('footer_agent') }}</a>
           <a
-            href="https://github.com/AlecInfo/umbra/tags"
+            href="https://github.com/AlecInfo/umbra/releases"
             target="_blank"
             rel="noopener"
           >{{ t('footer_changelog') }}</a>

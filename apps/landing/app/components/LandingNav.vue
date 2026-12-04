@@ -1,5 +1,5 @@
 <script setup lang="ts">
-const { lang, t, setLang } = useLandingT()
+const { lang, t, setLang, docsHref } = useLandingT()
 const colorMode = useColorMode()
 const isDark = computed(() => colorMode.value !== 'light')
 function toggleTheme() {
@@ -56,6 +56,9 @@ onUnmounted(() => {
         <NuxtLink to="/#pricing">
           {{ t('nav_pricing') }}
         </NuxtLink>
+        <a :href="docsHref()">
+          {{ t('nav_docs') }}
+        </a>
       </div>
       <div class="l-nav-right">
         <div class="btn-lang">
@@ -78,12 +81,12 @@ onUnmounted(() => {
         >
           {{ isDark ? '☀' : '☾' }}
         </button>
-        <NuxtLink
-          to="/#waitlist"
+        <a
+          :href="docsHref('install')"
           class="btn-primary"
         >
           {{ t('nav_cta') }}
-        </NuxtLink>
+        </a>
       </div>
       <button
         class="l-nav-ham"
@@ -130,13 +133,19 @@ onUnmounted(() => {
     >
       {{ t('nav_pricing') }}
     </NuxtLink>
-    <NuxtLink
-      to="/#waitlist"
+    <a
+      :href="docsHref()"
+      @click="mobileOpen = false"
+    >
+      {{ t('nav_docs') }}
+    </a>
+    <a
+      :href="docsHref('install')"
       class="btn-primary"
       @click="mobileOpen = false"
     >
       {{ t('nav_cta') }}
-    </NuxtLink>
+    </a>
     <div class="l-mob-controls">
       <div class="btn-lang">
         <span

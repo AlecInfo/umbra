@@ -22,3 +22,6 @@ logs
 .env
 .env.*
 !.env.example
+
+# Built from apps/docs on deploy (deploy-landing.yml), never committed
+public/docs/

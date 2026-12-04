@@ -177,6 +177,19 @@ onMounted(async () => {
   if (route.query.oidc || route.query.oidc_error) await navigateTo({ query: {} }, { replace: true })
 })
 
+// The server's version (GET /health), and the documentation that matches it:
+// archived versions live at /docs/<major.minor>/ once a newer one is out.
+const serverVersion = ref<string | null>(null)
+const docsUrl = computed(() => {
+  const base = lang.value === 'fr' ? 'https://umbravpn.io/docs/fr/' : 'https://umbravpn.io/docs/'
+  return base
+})
+onMounted(async () => {
+  try {
+    serverVersion.value = (await useApi()<{ version?: string }>('/health')).version ?? null
+  } catch { /* stays a dash */ }
+})
+
 // Upgrade modal
 
 // Sessions (real API)
@@ -923,6 +936,7 @@ async function copyTemp() {
         <a href="#equipe">{{ t('settings_nav_team') }}</a>
         <a href="#agent">{{ t('settings_nav_agent') }}</a>
         <a v-if="auth.isOperator" href="#instance">{{ t('inst_nav') }}</a>
+        <a href="#about">{{ t('settings_nav_about') }}</a>
         <a href="#credits">{{ t('settings_nav_credits') }}</a>
         <a href="#danger">{{ t('settings_nav_danger') }}</a>
       </nav>
@@ -1290,6 +1304,16 @@ async function copyTemp() {
             </div>
           </div>
           </template>
+        </div>
+
+        <!-- À propos — which server this is, and so which documentation applies -->
+        <div id="about" class="card">
+          <div class="card-header"><div class="card-title">{{ t('settings_about_title') }}</div></div>
+          <div class="card-body">
+            <SettingRow :label="t('settings_about_version')" :sub="serverVersion ? `UMBRA ${serverVersion}` : t('common_dash')">
+              <a class="btn-ghost-sm" :href="docsUrl" target="_blank" rel="noopener">{{ t('settings_about_docs') }}</a>
+            </SettingRow>
+          </div>
         </div>
 
         <!-- Crédits — the open data UMBRA ships with; CC BY 4.0 asks that it be credited -->

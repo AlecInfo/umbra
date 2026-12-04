@@ -1,0 +1,49 @@
+---
+/*
+| Replaces Starlight's language select with the landing's FR | EN switch.
+| Choosing a language stores it in the landing's `umbra-lang` cookie, so the
+| landing, and the next visit to the docs, follow it (ThemeProvider.astro).
+*/
+import config from 'virtual:starlight/user-config'
+
+// English at /docs/…, French at /docs/fr/… with the same slugs.
+const base = '/docs'
+const path = Astro.url.pathname
+const isFr = path === `${base}/fr` || path.startsWith(`${base}/fr/`)
+const rest = (isFr ? path.slice(`${base}/fr`.length) : path.slice(base.length)) || '/'
+const options = [
+  { code: 'fr', href: `${base}/fr${rest}`, active: isFr },
+  { code: 'en', href: `${base}${rest}`, active: !isFr }
+]
+---
+
+{config.isMultilingual && (
+  <umbra-lang-switch class="umbra-btn-lang" aria-label={Astro.locals.t('languageSelect.accessibleLabel')}>
+    {options.map((o, i) => (
+      <>
+        {i > 0 && <span class="sep" aria-hidden="true" />}
+        <a
+          href={o.href}
+          data-lang={o.code}
+          lang={o.code}
+          aria-current={o.active ? 'true' : undefined}
+          class:list={{ active: o.active }}
+        >{o.code.toUpperCase()}</a>
+      </>
+    ))}
+  </umbra-lang-switch>
+)}
+
+<script>
+  class UmbraLangSwitch extends HTMLElement {
+    constructor() {
+      super()
+      this.querySelectorAll<HTMLAnchorElement>('a[data-lang]').forEach((a) => {
+        a.addEventListener('click', () => {
+          document.cookie = `umbra-lang=${a.dataset.lang}; path=/; max-age=31536000; samesite=lax`
+        })
+      })
+    }
+  }
+  customElements.define('umbra-lang-switch', UmbraLangSwitch)
+</script>

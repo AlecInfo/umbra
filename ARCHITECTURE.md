@@ -37,7 +37,7 @@ What the agent actually does:
 | | |
 |---|---|
 | `register` | exchanges a one-shot enroll token for a long-lived agent token, then runs `tailscale up` with a pre-auth key the API obtained from Headscale |
-| heartbeat | every 30s: metrics, peers read from `tailscale status`, and its own version. Rotates its token when it nears expiry |
+| heartbeat | every 10 s by default (5–300 s, set per node): metrics, peers read from `tailscale status`, and its own version. Rotates its token when it nears expiry |
 | exit node | `--advertise-exit-node` at registration; the API is what actually enables the advertised routes |
 | updates | checks `GET /agent/version` every 6h and applies ed25519-signed binaries only |
 

@@ -1,0 +1,44 @@
+---
+/*
+| Replaces Starlight's ThemeProvider. The docs are served on the landing's
+| origin (umbravpn.io/docs), so they read the same preferences as the landing:
+|
+| - theme: `nuxt-color-mode` in localStorage (@nuxtjs/color-mode), dark by
+|   default like the landing;
+| - language: the `umbra-lang` cookie. A visitor arriving from outside the
+|   docs on a page in the other language is sent to the page in theirs.
+|   Moving inside the docs never redirects, so the language switch, and a
+|   link followed on purpose, are respected.
+|
+| Inline, in <head>, so the page never shows in the wrong theme first.
+*/
+---
+
+<script is:inline>
+  (() => {
+    let theme = null
+    try {
+      theme = localStorage.getItem('nuxt-color-mode')
+    } catch {}
+    if (theme !== 'light' && theme !== 'dark') {
+      theme = theme === 'system' && matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'
+    }
+    document.documentElement.dataset.theme = theme
+
+    const wanted = /(?:^|;\s*)umbra-lang=(fr|en)(?:;|$)/.exec(document.cookie)?.[1]
+    if (!wanted) return
+    let fromDocs = false
+    try {
+      const ref = new URL(document.referrer)
+      fromDocs = ref.origin === location.origin && ref.pathname.startsWith('/docs/')
+    } catch {}
+    if (fromDocs) return
+    const path = location.pathname
+    const isFr = path === '/docs/fr' || path.startsWith('/docs/fr/')
+    if (wanted === 'fr' && !isFr && path.startsWith('/docs')) {
+      location.replace('/docs/fr' + (path.slice('/docs'.length) || '/') + location.hash)
+    } else if (wanted === 'en' && isFr) {
+      location.replace('/docs' + (path.slice('/docs/fr'.length) || '/') + location.hash)
+    }
+  })()
+</script>

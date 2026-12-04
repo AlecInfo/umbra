@@ -188,11 +188,11 @@ test.group('Recognising the client machine', (group) => {
       { id: '1', name: 'exit', ipAddresses: [EXIT_IP], user: { name: 't' } },
       {
         id: '2',
-        name: 'alec-zenbook',
-        givenName: 'alec-zenbook',
+        name: 'laptop-1',
+        givenName: 'laptop-1',
         ipAddresses: [CLIENT_IP],
         user: { name: 't' },
-        nodeKey: 'nodekey:zenbook',
+        nodeKey: 'nodekey:laptop1',
         online: true,
         preAuthKey: { key: 'a-key-from-august', id: '1' },
       },
@@ -227,8 +227,8 @@ test.group('Recognising the client machine', (group) => {
     // The user runs `tailscale set --exit-node=…`: the exit node reports a handshake.
     await NodePeerStat.create({
       nodeId,
-      peerPubkey: 'nodekey:zenbook',
-      peerName: 'alec-zenbook',
+      peerPubkey: 'nodekey:laptop1',
+      peerName: 'laptop-1',
       allowedIps: [CLIENT_IP],
       lastHandshakeAt: DateTime.now(),
       isActive: true,
@@ -237,7 +237,7 @@ test.group('Recognising the client machine', (group) => {
 
     const session = await status(client, token)
     assert.equal(session!.state, 'active')
-    assert.equal(session!.deviceName, 'alec-zenbook')
+    assert.equal(session!.deviceName, 'laptop-1')
   }).timeout(15_000)
 
   test('a machine already registered to someone else is never taken', async ({ client, assert }) => {
@@ -256,7 +256,7 @@ test.group('Recognising the client machine', (group) => {
     await client.post('/api/v1/connect').headers(auth(token)).json({ nodeId })
     await NodePeerStat.create({
       nodeId,
-      peerPubkey: 'nodekey:zenbook',
+      peerPubkey: 'nodekey:laptop1',
       allowedIps: [CLIENT_IP],
       lastHandshakeAt: DateTime.now(),
       isActive: true,
@@ -289,7 +289,7 @@ test.group('Recognising the client machine — existing device rows', (group) =>
     // Re-registered with `tailscale up --reset`: new Headscale id, same machine key.
     headscaleClient.getNodesByUser = async () => [
       { id: '1', name: 'exit', ipAddresses: [EXIT_IP], user: { name: 't' } },
-      { id: '42', name: 'alec-zenbook', nodeKey: 'nodekey:zenbook', ipAddresses: [CLIENT_IP], user: { name: 't' }, online: true },
+      { id: '42', name: 'laptop-1', nodeKey: 'nodekey:laptop1', ipAddresses: [CLIENT_IP], user: { name: 't' }, online: true },
     ]
     restore = () => {
       Object.assign(headscaleClient, originals)
@@ -301,7 +301,7 @@ test.group('Recognising the client machine — existing device rows', (group) =>
   async function handshakeNow(nodeId: string) {
     await NodePeerStat.create({
       nodeId,
-      peerPubkey: 'nodekey:zenbook',
+      peerPubkey: 'nodekey:laptop1',
       allowedIps: [CLIENT_IP],
       lastHandshakeAt: DateTime.now(),
       isActive: true,
@@ -313,10 +313,10 @@ test.group('Recognising the client machine — existing device rows', (group) =>
     const { token, userId, nodeId } = await setup(client)
     const old = await Device.create({
       userId,
-      name: 'alec-zenbook',
+      name: 'laptop-1',
       type: 'desktop',
       headscaleId: '7',
-      wireguardPubkey: 'nodekey:zenbook',
+      wireguardPubkey: 'nodekey:laptop1',
       wireguardIp: CLIENT_IP,
       isActive: true,
     })
@@ -339,7 +339,7 @@ test.group('Recognising the client machine — existing device rows', (group) =>
       name: 'their-machine',
       type: 'desktop',
       headscaleId: '99',
-      wireguardPubkey: 'nodekey:zenbook',
+      wireguardPubkey: 'nodekey:laptop1',
       isActive: true,
     })
 

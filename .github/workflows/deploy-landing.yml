@@ -22,10 +22,18 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      # The documentation is its own static site (apps/docs, Astro Starlight),
+      # served by the landing at /docs. Built first and placed in the landing's
+      # public/ folder: Nitro only serves the static files present when the
+      # landing itself is built.
+      - name: Build docs
+        run: |
+          pnpm --filter docs build
+          rm -rf apps/landing/public/docs
+          cp -r apps/docs/dist apps/landing/public/docs
+
       - name: Build landing
         run: pnpm --filter landing exec nuxi build
-        env:
-          NUXT_SMTP_PASS: ${{ secrets.SMTP_PASS }}
 
       - name: Install sshpass
         run: sudo apt-get install -y sshpass

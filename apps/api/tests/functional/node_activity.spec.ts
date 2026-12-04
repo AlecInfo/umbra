@@ -354,7 +354,7 @@ test.group('Public address', () => {
     const enrolled = await client
       .post('/api/v1/agent/register')
       .header('X-Forwarded-For', '203.0.113.7')
-      .json({ token: et.body().enrollToken, hostname: 'pi', ip_address: '192.168.1.207' })
+      .json({ token: et.body().enrollToken, hostname: 'pi', ip_address: '192.168.1.50' })
     enrolled.assertStatus(201)
     const agentToken = enrolled.body().auth_token
     assert.equal((await Node.findOrFail(nodeId)).ipAddress, '203.0.113.7')
@@ -372,7 +372,7 @@ test.group('Public address', () => {
     assert.equal((await Node.findOrFail(nodeId)).ipAddress, '198.51.100.9')
 
     // A LAN address stored by an older version is dropped rather than shown as public.
-    await db.from('nodes').where('id', nodeId).update({ ip_address: '192.168.1.207' })
+    await db.from('nodes').where('id', nodeId).update({ ip_address: '192.168.1.50' })
     await heartbeat(client, agentToken)
     assert.isNull((await Node.findOrFail(nodeId)).ipAddress)
   })

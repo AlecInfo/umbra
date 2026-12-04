@@ -84,15 +84,6 @@ export default defineNuxtConfig({
     classSuffix: ''
   },
 
-  runtimeConfig: {
-    smtpHost: 'mail.infomaniak.com',
-    smtpPort: '587',
-    smtpUser: 'contact@umbravpn.io',
-    smtpPass: process.env.NUXT_SMTP_PASS || '',
-    // Where the waitlist is kept (NUXT_WAITLIST_DIR). Empty = ~/umbra-waitlist.
-    waitlistDir: ''
-  },
-
   routeRules: {
     '/': { prerender: true },
     '/about': { prerender: true },

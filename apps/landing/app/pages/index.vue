@@ -1,6 +1,5 @@
 <script setup lang="ts">
-const { lang, t } = useLandingT()
-const toast = useToast()
+const { lang, t, docsHref } = useLandingT()
 
 // ── SEO réactif selon la langue ──────────────────────────────────
 useSeoMeta({
@@ -9,84 +8,6 @@ useSeoMeta({
     : 'UMBRA links your machines into one private WireGuard network run from your own server. Reach your homelab from anywhere without opening a port. Open-source and free.'
 })
 useHead(computed(() => ({ htmlAttrs: { lang: lang.value } })))
-
-// ── Waitlist forms ───────────────────────────────────────────────
-const heroEmail = ref('')
-const heroSent = ref(false)
-const ctaEmail = ref('')
-const ctaSent = ref(false)
-
-async function submitHero() {
-  if (!heroEmail.value) return
-  try {
-    await $fetch('/api/waitlist', { method: 'POST', body: { email: heroEmail.value, lang: lang.value } })
-    heroSent.value = true
-    toast.add({
-      title: lang.value === 'fr' ? 'Tu es sur la liste !' : 'You\'re on the list!',
-      description: lang.value === 'fr' ? 'On te prévient dès que c\'est prêt.' : 'We\'ll let you know when it\'s ready.',
-      icon: 'i-lucide-mail-check',
-      color: 'success',
-      duration: 5000
-    })
-  } catch (err: unknown) {
-    const fetchErr = err as { status?: number, data?: { error?: string } }
-    if (fetchErr?.status === 409) {
-      heroSent.value = true
-      toast.add({
-        title: lang.value === 'fr' ? 'Tu es déjà sur la liste !' : 'You\'re already on the list!',
-        description: lang.value === 'fr' ? 'On te prévient dès que c\'est prêt.' : 'We\'ll let you know when it\'s ready.',
-        icon: 'i-lucide-mail-check',
-        color: 'success',
-        duration: 5000
-      })
-      return
-    }
-    const msg = fetchErr?.data?.error || (lang.value === 'fr' ? 'Une erreur est survenue.' : 'Something went wrong.')
-    toast.add({
-      title: lang.value === 'fr' ? 'Erreur' : 'Error',
-      description: msg,
-      icon: 'i-lucide-alert-triangle',
-      color: 'error',
-      duration: 5000
-    })
-  }
-}
-
-async function submitCta() {
-  if (!ctaEmail.value) return
-  try {
-    await $fetch('/api/waitlist', { method: 'POST', body: { email: ctaEmail.value, lang: lang.value } })
-    ctaSent.value = true
-    toast.add({
-      title: lang.value === 'fr' ? 'Tu es sur la liste !' : 'You\'re on the list!',
-      description: lang.value === 'fr' ? 'Aucun spam — juste un ping quand c\'est prêt.' : 'No spam — just a ping when ready.',
-      icon: 'i-lucide-mail-check',
-      color: 'success',
-      duration: 5000
-    })
-  } catch (err: unknown) {
-    const fetchErr = err as { status?: number, data?: { error?: string } }
-    if (fetchErr?.status === 409) {
-      ctaSent.value = true
-      toast.add({
-        title: lang.value === 'fr' ? 'Tu es déjà sur la liste !' : 'You\'re already on the list!',
-        description: lang.value === 'fr' ? 'Aucun spam — juste un ping quand c\'est prêt.' : 'No spam — just a ping when ready.',
-        icon: 'i-lucide-mail-check',
-        color: 'success',
-        duration: 5000
-      })
-      return
-    }
-    const msg = fetchErr?.data?.error || (lang.value === 'fr' ? 'Une erreur est survenue.' : 'Something went wrong.')
-    toast.add({
-      title: lang.value === 'fr' ? 'Erreur' : 'Error',
-      description: msg,
-      icon: 'i-lucide-alert-triangle',
-      color: 'error',
-      duration: 5000
-    })
-  }
-}
 
 // ── Reveal animation (IntersectionObserver global) ───────────────
 let revealObs: IntersectionObserver | null = null
@@ -134,30 +55,20 @@ onUnmounted(() => {
             {{ t('hero_sub') }}
           </p>
           <div class="l-hero-email-wrap">
-            <form
-              class="l-email-form l-hero-form"
-              @submit.prevent="submitHero"
-            >
-              <label
-                for="hero-email"
-                class="sr-only"
-              >Email</label>
-              <input
-                id="hero-email"
-                v-model="heroEmail"
-                class="l-email-inp"
-                type="email"
-                :placeholder="t('email_ph')"
-                :disabled="heroSent"
-                autocomplete="email"
+            <div class="l-hero-actions">
+              <a
+                :href="docsHref('install')"
+                class="btn-primary lg"
               >
-              <button
-                type="submit"
-                :class="['btn-primary', { 'btn-sent': heroSent }]"
+                {{ t('hero_cta') }}
+              </a>
+              <a
+                :href="docsHref()"
+                class="btn-secondary lg"
               >
-                {{ heroSent ? t('hero_sent') : t('hero_cta') }}
-              </button>
-            </form>
+                {{ t('hero_docs') }}
+              </a>
+            </div>
             <p class="l-email-note">
               {{ t('hero_note') }}
             </p>
@@ -576,9 +487,9 @@ onUnmounted(() => {
 
     <LandingFaq />
 
-    <!-- ─── S10 WAITLIST CTA ──────────────────────────────── -->
+    <!-- ─── S10 GET STARTED ───────────────────────────────── -->
     <section
-      id="waitlist"
+      id="start"
       class="l-cta"
     >
       <LandingContours
@@ -592,31 +503,26 @@ onUnmounted(() => {
       <p class="l-cta-sub reveal d1">
         {{ t('cta_sub') }}
       </p>
-      <form
-        class="l-email-form reveal d2"
-        style="max-width:460px"
-        @submit.prevent="submitCta"
-      >
-        <label
-          for="cta-email"
-          class="sr-only"
-        >Email</label>
-        <input
-          id="cta-email"
-          v-model="ctaEmail"
-          class="l-email-inp"
-          type="email"
-          :placeholder="t('email_ph')"
-          :disabled="ctaSent"
-          autocomplete="email"
+      <div class="l-hero-actions reveal d2">
+        <a
+          :href="docsHref('install')"
+          class="btn-primary lg"
         >
-        <button
-          type="submit"
-          :class="['btn-primary', { 'btn-sent': ctaSent }]"
+          {{ t('cta_btn') }}
+        </a>
+        <a
+          href="https://github.com/AlecInfo/umbra"
+          target="_blank"
+          rel="noopener"
+          class="btn-secondary lg"
         >
-          {{ ctaSent ? t('cta_sent') : t('cta_btn') }}
-        </button>
-      </form>
+          <UIcon
+            name="i-lucide-github"
+            style="width:16px;height:16px"
+          />
+          GitHub
+        </a>
+      </div>
       <p class="l-email-note reveal d3">
         {{ t('cta_note') }}
       </p>
