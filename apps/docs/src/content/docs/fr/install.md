@@ -60,12 +60,12 @@ Ajoute deux **public hostnames** au tunnel :
 ## 3. Cloner et créer `.env`
 
 ```bash
-git clone https://github.com/AlecInfo/umbra.git
+git clone --branch v0.8.0 https://github.com/AlecInfo/umbra.git
 cd umbra
 ./deploy.sh
 ```
 
-Au premier lancement, `deploy.sh` copie `.env.example` vers `.env` (mode `600`) et s'arrête.
+`--branch v0.8.0` récupère la version publiée, pas la branche de développement : remplace-la par la dernière version listée dans [Versions et releases](/docs/fr/releases/#journal-des-changements). Au premier lancement, `deploy.sh` copie `.env.example` vers `.env` (mode `600`) et s'arrête.
 
 ## 4. Configurer
 
@@ -92,11 +92,11 @@ Laisse `APP_KEY`, `DB_PASSWORD` et `HEADSCALE_API_KEY` vides. Chaque variable es
 
 1. génère `APP_KEY` et, puisqu'aucun volume de base n'existe encore, `DB_PASSWORD`, et les écrit dans `.env` ;
 2. démarre Headscale seul et crée une clé d'API pour UMBRA (`HEADSCALE_API_KEY`, valable 999 jours) ;
-3. récupère les images `umbra-api` et `umbra-web` construites par la CI pour le commit extrait ;
+3. récupère les images `umbra-api` et `umbra-web` de la version, construites et testées par la CI ;
 4. démarre la stack et le connecteur du tunnel.
 
 :::note
-`deploy.sh` récupère des images étiquetées avec le SHA du commit. Juste après l'arrivée d'un commit sur `main`, la CI met environ cinq minutes à les publier ; `deploy.sh` attend, et refuse de déployer un commit dont la CI a échoué.
+`deploy.sh` récupère les images du commit extrait, publiées par la CI sous son SHA (celles d'une version portent aussi son numéro : `umbra-api:0.8.0`). Il ne déploie jamais un commit dont la CI a échoué.
 :::
 
 ## 6. Vérifier

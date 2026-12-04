@@ -7,24 +7,41 @@ UMBRA a trois choses à mettre à jour : le serveur, les agents sur tes nœuds, 
 
 ## Mettre à jour le serveur
 
-Depuis le dépôt sur le serveur :
+Un serveur fait tourner une **version publiée** : un tag `vX.Y.Z` du dépôt. À la fin de chaque déploiement, `deploy.sh` signale quand une version plus récente existe :
 
-```bash
-git pull && ./deploy.sh
+```text
+UMBRA 0.9.0 is available (this server runs 0.8.0).
+Read its notes (https://umbravpn.io/docs/releases/), then:
+  git fetch --tags && git checkout v0.9.0 && ./deploy.sh
 ```
+
+1. Lis les notes de la version dans [Versions et releases](/docs/fr/releases/#journal-des-changements). Une version mineure (0.8 → 0.9) peut demander une étape avant ou après le déploiement, par exemple une nouvelle variable dans `.env`.
+2. Depuis le dépôt sur le serveur :
+
+   ```bash
+   git fetch --tags
+   git checkout v0.9.0
+   ./deploy.sh
+   ```
 
 `deploy.sh` détermine les images du commit extrait :
 
-- il **récupère** `ghcr.io/alecinfo/umbra-api:<sha>` et `umbra-web:<sha>`, construites et testées par la CI pour ce commit précis ;
-- si la CI tourne encore pour ce commit, il **attend** (environ cinq minutes, au plus 30) ;
-- si la CI a **échoué**, il s'arrête sans rien déployer ;
+- il **récupère** `ghcr.io/alecinfo/umbra-api` et `umbra-web` étiquetées avec le SHA du commit, construites et testées par la CI pour ce commit précis. Pour une version publiée, ce sont les images aussi étiquetées `0.9.0` ;
 - il **construit en local** à la place quand des fichiers sous `apps/`, `packages/` ou `agent/` ont des modifications locales, quand GitHub est injoignable, ou quand tu lances `UMBRA_BUILD=1 ./deploy.sh`. Une construction locale prend plusieurs minutes sur un Raspberry Pi.
 
 Les migrations de base s'exécutent automatiquement au démarrage du conteneur de l'API. Les anciennes étiquettes d'image sont supprimées après chaque déploiement.
 
-:::note
-`git pull` seul ne change rien à ce qui tourne. Les conteneurs ne changent que lorsque `deploy.sh` (ou `docker compose up -d`) les recrée.
+:::caution
+Revenir à une version plus ancienne après l'exécution de ses migrations n'est pas pris en charge : restaure plutôt une sauvegarde (voir plus bas). Sauvegarde avant une mise à jour mineure.
 :::
+
+:::note
+`git checkout` seul ne change rien à ce qui tourne. Les conteneurs ne changent que lorsque `deploy.sh` (ou `docker compose up -d`) les recrée. Un dépôt extrait sur une version est en *detached HEAD* : `git pull` ne s'y applique pas, `git fetch --tags` et `git checkout` si.
+:::
+
+### Suivre `main`
+
+La branche `main` porte du travail qui a passé la CI mais n'est pas encore publié. La faire tourner (`git checkout main`, puis `git pull && ./deploy.sh`) sert à développer et tester UMBRA, pas à le faire tourner pour d'autres : ses migrations peuvent encore changer avant une version, et cette documentation décrit les versions publiées. `deploy.sh` attend que la CI publie un commit récent (environ cinq minutes) et refuse un commit dont la CI a échoué.
 
 ## Agents
 

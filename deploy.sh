@@ -281,6 +281,18 @@ images_published() {
 }
 
 SHA="$(git rev-parse HEAD 2>/dev/null || true)"
+
+# Releases are tags vX.Y.Z (release.yml). Installs follow them; a checkout of
+# main runs code that is tested but not released, which is the maintainers'
+# setup, not one to run for others.
+RELEASE="$(git describe --tags --exact-match --match 'v[0-9]*.[0-9]*.[0-9]*' 2>/dev/null || true)"
+if [ -n "$RELEASE" ]; then
+  echo "Deploying UMBRA ${RELEASE#v}."
+elif [ -n "$SHA" ]; then
+  BRANCH="$(git symbolic-ref --short -q HEAD || echo 'a detached checkout')"
+  echo "Deploying ${BRANCH} at ${SHA:0:7}, which is not a release."
+  echo "  To run a release instead: git fetch --tags && git checkout vX.Y.Z"
+fi
 BUILD_REASON=""
 if [ "${UMBRA_BUILD:-0}" = "1" ]; then
   BUILD_REASON="UMBRA_BUILD=1"
@@ -415,6 +427,20 @@ if [ -n "${CLOUDFLARE_TUNNEL_TOKEN:-}" ]; then
 fi
 
 echo "Umbra deployed."
+
+# A newer release, said once at the end of each deploy. Asks the same remote
+# that deploy.sh already reaches for CI; quiet when it cannot.
+if [ -n "$RELEASE" ]; then
+  NEWEST="$(git ls-remote --tags --refs origin 'v*' 2>/dev/null \
+    | sed -nE 's#.*refs/tags/(v[0-9]+\.[0-9]+\.[0-9]+)$#\1#p' | sort -V | tail -n 1 || true)"
+  if [ -n "$NEWEST" ] && [ "$NEWEST" != "$RELEASE" ] \
+    && [ "$(printf '%s\n%s\n' "$RELEASE" "$NEWEST" | sort -V | tail -n 1)" = "$NEWEST" ]; then
+    echo ""
+    echo "UMBRA ${NEWEST#v} is available (this server runs ${RELEASE#v})."
+    echo "Read its notes (https://umbravpn.io/docs/releases/), then:"
+    echo "  git fetch --tags && git checkout ${NEWEST} && ./deploy.sh"
+  fi
+fi
 if [ "$TLS_MODE" = "1" ]; then
   echo "Headscale certificate is issued lazily, on the first TLS handshake."
   echo "Check it with:  curl -sSI ${HEADSCALE_EXTERNAL_URL}/health"

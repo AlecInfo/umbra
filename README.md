@@ -91,7 +91,7 @@ walks through everything, from an empty Raspberry Pi to your phone connected:
 In short, on the server:
 
 ```bash
-git clone https://github.com/AlecInfo/umbra.git
+git clone --branch v0.8.0 https://github.com/AlecInfo/umbra.git   # the latest release
 cd umbra
 ./deploy.sh        # creates .env from .env.example and stops
 # fill in your addresses in .env

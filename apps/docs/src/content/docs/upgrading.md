@@ -7,24 +7,41 @@ UMBRA has three things to update: the server, the agents on your nodes, and the 
 
 ## Upgrading the server
 
-From the checkout on the server:
+A server runs a **release**: a tag `vX.Y.Z` of the repository. At the end of each deploy, `deploy.sh` says when a newer one exists:
 
-```bash
-git pull && ./deploy.sh
+```text
+UMBRA 0.9.0 is available (this server runs 0.8.0).
+Read its notes (https://umbravpn.io/docs/releases/), then:
+  git fetch --tags && git checkout v0.9.0 && ./deploy.sh
 ```
+
+1. Read the release's notes in [Versions and releases](/docs/releases/#changelog). A minor release (0.8 → 0.9) can ask for a step before or after deploying, such as a new variable in `.env`.
+2. From the checkout on the server:
+
+   ```bash
+   git fetch --tags
+   git checkout v0.9.0
+   ./deploy.sh
+   ```
 
 `deploy.sh` resolves the images for the checked-out commit:
 
-- it **pulls** `ghcr.io/alecinfo/umbra-api:<sha>` and `umbra-web:<sha>`, built and tested by CI for that exact commit;
-- if CI is still running for that commit, it **waits** (about five minutes, up to 30);
-- if CI **failed**, it stops without deploying anything;
+- it **pulls** `ghcr.io/alecinfo/umbra-api` and `umbra-web` tagged with the commit's SHA, built and tested by CI for that exact commit. For a release, they are the images also tagged `0.9.0`;
 - it **builds locally** instead when files under `apps/`, `packages/` or `agent/` have local changes, when GitHub is unreachable, or when you run `UMBRA_BUILD=1 ./deploy.sh`. A local build takes several minutes on a Raspberry Pi.
 
 Database migrations run automatically when the API container starts. Old image tags are removed after each deploy.
 
-:::note
-`git pull` alone changes nothing that is running. The containers only change when `deploy.sh` (or `docker compose up -d`) recreates them.
+:::caution
+Going back to an older release after its migrations ran is not supported: restore a backup instead (see below). Back up before a minor upgrade.
 :::
+
+:::note
+`git checkout` alone changes nothing that is running. The containers only change when `deploy.sh` (or `docker compose up -d`) recreates them. A release checkout is a *detached HEAD*: `git pull` does not apply to it, `git fetch --tags` and `git checkout` do.
+:::
+
+### Following `main`
+
+The `main` branch carries work that passed CI but is not released yet. Running it (`git checkout main`, then `git pull && ./deploy.sh`) is how UMBRA is developed and tested, not how to run it for others: its database migrations can change before a release, and this documentation describes releases. `deploy.sh` waits for CI to publish a fresh commit (about five minutes) and refuses a commit whose CI failed.
 
 ## Agents
 

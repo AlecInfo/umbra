@@ -133,8 +133,10 @@ jobs:
 
   # ── Publishing ──────────────────────────────────────────────────────────────
   # Images are pushed for main only, and only once the code has been typechecked
-  # and tested, tagged latest and with the commit SHA. ./deploy.sh on the target
+  # and tested, tagged with the commit SHA and `main`. ./deploy.sh on the target
   # host pulls the SHA tag of the commit it has checked out (see DEPLOYMENT.md).
+  # `latest` and version tags (0.8.0, 0.8) are given by release.yml when a
+  # vX.Y.Z tag is pushed: `latest` is the latest release, never untested work.
   #
   # Built for amd64 and arm64 so the server can live on whatever machine the
   # user already owns — a Raspberry Pi is the archetypal self-hosting box, and
@@ -266,7 +268,7 @@ jobs:
         working-directory: /tmp/digests
         run: |
           docker buildx imagetools create \
-            -t ghcr.io/${IMAGE_OWNER}/umbra-api:latest \
+            -t ghcr.io/${IMAGE_OWNER}/umbra-api:main \
             -t ghcr.io/${IMAGE_OWNER}/umbra-api:${GITHUB_SHA} \
             $(printf 'ghcr.io/'"${IMAGE_OWNER}"'/umbra-api@sha256:%s ' *)
 
@@ -349,6 +351,6 @@ jobs:
         working-directory: /tmp/digests
         run: |
           docker buildx imagetools create \
-            -t ghcr.io/${IMAGE_OWNER}/umbra-web:latest \
+            -t ghcr.io/${IMAGE_OWNER}/umbra-web:main \
             -t ghcr.io/${IMAGE_OWNER}/umbra-web:${GITHUB_SHA} \
             $(printf 'ghcr.io/'"${IMAGE_OWNER}"'/umbra-web@sha256:%s ' *)

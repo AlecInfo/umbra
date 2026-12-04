@@ -67,6 +67,14 @@ To release `X.Y.0`:
    For later releases, add `{ slug: 'X.(Y-1)' }` at the top of `versions` and build, the same
    way. Archived pages are served at `/docs/<slug>/` (French: `/docs/fr/<slug>/`) with a version selector in the header. This procedure was tested on a throwaway archive before the first release.
 2. Update the pages for the new version, and add its entry to `releases.md` (both languages).
-3. Bump `UMBRA_VERSION` in `apps/api/app/version.ts` and `version` in `apps/api/package.json`.
-4. Commit, push, then tag: `git tag vX.Y.0 && git push origin vX.Y.0`. The tag deploys the
-   landing and the documentation.
+3. Bump `UMBRA_VERSION` in `apps/api/app/version.ts` and `version` in `apps/api/package.json`,
+   and the version in the install commands (`--branch vX.Y.Z` in `install.md` and the root
+   `README.md`, both languages).
+4. Commit, push, wait for CI to pass, then tag: `git tag vX.Y.Z` and
+   `git push origin vX.Y.Z`. The tag runs:
+   - `release.yml`: checks the tag matches `UMBRA_VERSION`, gives the commit's images the
+     tags `X.Y.Z`, `X.Y` and `latest` (no rebuild), and creates the GitHub release with the
+     `### X.Y.Z` section of `releases.md` as notes;
+   - `deploy-landing.yml`: publishes the landing and this documentation.
+
+   A patch release (`X.Y.1`) skips step 1.

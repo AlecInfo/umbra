@@ -43,7 +43,7 @@ Les bases GeoIP et de lieux sont téléchargées à la construction de l'image d
 |---|---|---|
 | `umbra-headscale` | `headscale/headscale:v0.23.0` | toujours |
 | `umbra-postgres` | `timescale/timescaledb:2.29.2-pg16` | toujours |
-| `umbra-api` | `ghcr.io/alecinfo/umbra-api:<sha>` | `prod` |
+| `umbra-api` | `ghcr.io/alecinfo/umbra-api:<sha>` (celle d'une version aussi `:<version>`) | `prod` |
 | `umbra-web` | `ghcr.io/alecinfo/umbra-web:<sha>` | `prod` |
 | `umbra-caddy` | `caddy:2-alpine` | `prod`, `tunnel` |
 | `umbra-cloudflared` | `cloudflare/cloudflared` | `tunnel` |

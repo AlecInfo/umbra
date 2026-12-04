@@ -88,6 +88,10 @@ live on whatever machine you already own — a Raspberry Pi 4/5, a mini PC, a VP
 Every base image the stack depends on (TimescaleDB, Headscale, node, caddy)
 publishes both architectures.
 
+Installs follow releases: tags `vX.Y.Z`, checked out with `git checkout`
+(`release.yml` gives a release's images the tags `X.Y.Z`, `X.Y` and `latest`;
+`main` is tagged `main`). See the upgrading page of the documentation.
+
 `deploy.sh` does not build them: it pulls the API and web images CI published
 for the commit you have checked out (tagged with its SHA), which takes seconds
 instead of several minutes on a Pi. Run right after a push, it waits for CI to

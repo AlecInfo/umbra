@@ -43,7 +43,7 @@ GeoIP and place databases are downloaded when the API image is built, not at run
 |---|---|---|
 | `umbra-headscale` | `headscale/headscale:v0.23.0` | always |
 | `umbra-postgres` | `timescale/timescaledb:2.29.2-pg16` | always |
-| `umbra-api` | `ghcr.io/alecinfo/umbra-api:<sha>` | `prod` |
+| `umbra-api` | `ghcr.io/alecinfo/umbra-api:<sha>` (a release's is also `:<version>`) | `prod` |
 | `umbra-web` | `ghcr.io/alecinfo/umbra-web:<sha>` | `prod` |
 | `umbra-caddy` | `caddy:2-alpine` | `prod`, `tunnel` |
 | `umbra-cloudflared` | `cloudflare/cloudflared` | `tunnel` |
